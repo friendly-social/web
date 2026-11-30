@@ -231,6 +231,9 @@ export function MainPostCard({
     function useRichTextView(): RichText {
         const [text, setText] = useState(EmptyRichText);
         useLayoutEffect(() => {
+            editor().read(() => {
+                setText(convertToRichText($getRoot()));
+            });
             const updates = editor().registerUpdateListener(({editorState}) => {
                 editorState.read(() => {
                     setText(convertToRichText($getRoot()));

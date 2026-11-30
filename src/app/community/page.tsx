@@ -238,7 +238,7 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
     });
 
     const textTooLong = text.markdown.length > 10240;
-    const showTextLength = text.markdown.length > 9999;
+    const showTextLength = text.markdown.length > 999;
 
     const avatarUrl = useMemo(
         () =>
