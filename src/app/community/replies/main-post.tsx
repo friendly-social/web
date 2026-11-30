@@ -895,26 +895,21 @@ function useCreateMutation({
             const continueThread =
                 details.upstream.length > 0 &&
                 details.replies.data.length === 0;
-            const post = {
+            const result = await app.backend.communityPost({
                 replyTo: {
-                    id: details.post.id,
-                    accessHash: details.post.accessHash,
+                    post: {
+                        id: details.post.id,
+                        accessHash: details.post.accessHash,
+                    },
+                    continueThread,
                 },
                 rich: createRich.payload,
-                continueThread,
-            };
-            const result = await app.backend.communityPost(post);
+            });
             try {
                 const response = {
                     post: {
                         type: 'plain',
-                        ...post,
                         ...forceUnwrap(result),
-                        replyPreviews: [],
-                        newUnreadId: null,
-                        instant: new Date().toISOString(),
-                        owner: (await users.ensureCachedSelf(app)).user,
-                        edited: false,
                     },
                     replies: {data: [], nextId: null},
                     upstream: [...details.upstream, details.post],

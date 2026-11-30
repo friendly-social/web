@@ -641,9 +641,13 @@ export type CommunityPostAccessHash = string & {
 };
 
 export interface CommunityPostRequest {
-    replyTo?: CommunityPostDescriptor;
+    replyTo?: CommunityPostReplyTo;
     rich: CommunityPostRichPayload;
-    continueThread?: boolean;
+}
+
+export interface CommunityPostReplyTo {
+    post: CommunityPostDescriptor;
+    continueThread: boolean;
 }
 
 export const CommunityPostRichPayload = {
