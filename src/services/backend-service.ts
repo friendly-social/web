@@ -22,11 +22,11 @@ import {
     ActivityReadRequest,
     NetworkDetailsResponse,
     SendFriendRequest,
-    CommunityPostDescriptor,
     CommunityPostId,
     FilePreuploadDescriptor,
     GenerateFriendInvitationTokenResponse,
     FriendsAddDetailsRequest,
+    CommunityPostDetailsPlain,
 } from '@/network/friendly-client';
 import {NetworkError} from '@/network/errors';
 import {err, ok, Result} from '@/network/result';
@@ -179,7 +179,7 @@ export class BackendService {
 
     async communityPost(
         request: CommunityPostRequest,
-    ): Promise<Result<CommunityPostDescriptor, NetworkError>> {
+    ): Promise<Result<CommunityPostDetailsPlain, NetworkError>> {
         return this.client.communityPost(request);
     }
 
@@ -210,7 +210,7 @@ export class BackendService {
     communityEdit(
         id: CommunityPostId,
         request: CommunityEditRequest,
-    ): Promise<Result<void, NetworkError>> {
+    ): Promise<Result<CommunityPostDetailsPlain, NetworkError>> {
         return this.client.communityEdit(id, request);
     }
 

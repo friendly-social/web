@@ -97,7 +97,7 @@ function CommunityPostCardPlain({
         const observer = new ResizeObserver(check);
         observer.observe(el);
         return () => observer.disconnect();
-    }, [post.text]);
+    }, [post.rich.markdown]);
 
     const imagePreviewer = useImagePreviewerController();
 
@@ -178,7 +178,7 @@ function CommunityPostCardPlain({
                             ],
                         )}
                         ref={textRef}
-                        text={post.text}
+                        text={post.rich.markdown}
                         onImageClick={e => {
                             e.stopPropagation();
                             void imagePreviewer.setPayload({

@@ -6,7 +6,10 @@ import {isMobile} from '@/lib/is-mobile';
 import {resizeImage} from '@/network/image';
 import {toast} from 'sonner';
 import {FileDescriptor} from '@/types/file-descriptor';
-import {CommunityPostDescriptor} from '@/network/friendly-client';
+import {
+    CommunityPostDescriptor,
+    createCommunityPostRichPayload,
+} from '@/network/friendly-client';
 import {communityPosts} from '@/services/community-posts-service';
 import {forceUnwrap} from '@/network/result';
 import {CommunityDetailsResponse} from '@/network/friendly-client';
@@ -290,7 +293,7 @@ export function MainPostCard({
             if (details.post.type !== 'plain') {
                 throw new Error('Can only edit plain posts');
             }
-            const markdown = details.post.text;
+            const markdown = details.post.rich.markdown;
             const root = richTextParser.parse(markdown);
             editor().update(
                 () => {
@@ -652,7 +655,7 @@ function MainPostCardPlain({
     const postTime = new Date(post.instant);
 
     function onCopyMarkdown() {
-        void navigator.clipboard?.writeText(post.text);
+        void navigator.clipboard?.writeText(post.rich.markdown);
     }
 
     async function navigateProfile(event: React.MouseEvent) {
@@ -717,7 +720,7 @@ function MainPostCardPlain({
                     </div>
                     <MarkdownArea
                         className="text-foreground break-words"
-                        text={post.text}
+                        text={post.rich.markdown}
                         onImageClick={e => {
                             e.stopPropagation();
                             void imagePreviewer.setPayload({
@@ -882,7 +885,13 @@ function useCreateMutation({
 
     return useMutation({
         mutationFn: async (props: {text: string; showKeyboard: boolean}) => {
-            props.text = props.text.trim();
+            const createRich = createCommunityPostRichPayload({
+                markdown: props.text.trim(),
+                entities: {},
+            });
+            if (createRich.type !== 'ok') {
+                throw new Error(createRich.message);
+            }
             const continueThread =
                 details.upstream.length > 0 &&
                 details.replies.data.length === 0;
@@ -891,7 +900,7 @@ function useCreateMutation({
                     id: details.post.id,
                     accessHash: details.post.accessHash,
                 },
-                text: props.text,
+                rich: createRich.payload,
                 continueThread,
             };
             const result = await app.backend.communityPost(post);
@@ -939,24 +948,30 @@ function useEditMutation({details, onSuccess}: UseEditMutationProps) {
 
     return useMutation({
         mutationFn: async (text: string) => {
-            text = text.trim();
+            const createRich = createCommunityPostRichPayload({
+                markdown: text.trim(),
+                entities: {},
+            });
+            if (createRich.type !== 'ok') {
+                throw new Error(createRich.message);
+            }
 
             if (details.post.type !== 'plain') {
                 throw new Error('Can only edit plain posts');
             }
 
-            forceUnwrap(
+            const afterEdit = forceUnwrap(
                 await app.backend.communityEdit(details.post.id, {
-                    text: {value: text},
+                    rich: {value: createRich.payload},
                 }),
             );
+
             await communityPosts.setDetails(app, [
                 {
                     ...details,
                     post: {
-                        ...details.post,
-                        text,
-                        edited: true,
+                        type: 'plain',
+                        ...afterEdit,
                     },
                 },
             ]);

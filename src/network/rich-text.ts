@@ -27,7 +27,6 @@ export interface RichText {
 
 export type RichTextEntityId = number & {readonly __brand: unique symbol};
 
-// todo: limit [url]
 export type RichTextEntity = {type: 'image'; url: string} | {type: never};
 
 export const EmptyRichText: RichText = {markdown: '', entities: []};

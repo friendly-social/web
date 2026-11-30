@@ -12,7 +12,6 @@ import {resizeImage} from '@/network/image';
 import {VisitTip} from '@/app/tips/visit-tip';
 import {useNavigationType, NavigationType} from 'react-router';
 import {useBackend} from '@/backend.context';
-import {users} from '@/services/users-service';
 import {useAppContext} from '@/app.context';
 import {communityPosts} from '@/services/community-posts-service';
 import {forceUnwrap} from '@/network/result';
@@ -55,6 +54,7 @@ import {
 import {convertToRichText, EmptyRichText, RichText} from '@/network/rich-text';
 import {useLatest} from '@/use-latest';
 import {$createImageNode} from '@/components/lexical-image-node';
+import {createCommunityPostRichPayload} from '@/network/friendly-client';
 
 const MarkdownArea = lazy(() =>
     import('@/components/ui/markdown-area').then(m => ({
@@ -362,16 +362,19 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
     function useCreatePostMutation() {
         return useMutation({
             mutationFn: async (text: string) => {
-                const result = await backend.communityPost({text});
+                const createRich = createCommunityPostRichPayload({
+                    markdown: text,
+                    entities: {},
+                });
+                if (createRich.type !== 'ok') {
+                    throw new Error(createRich.message);
+                }
+                const result = await backend.communityPost({
+                    rich: createRich.payload,
+                });
                 const details = {
                     type: 'plain' as const,
                     ...forceUnwrap(result),
-                    text,
-                    owner: (await users.ensureCachedSelf(app)).user,
-                    instant: new Date().toISOString(),
-                    replyPreviews: [],
-                    newUnreadId: null,
-                    edited: false,
                 };
                 await communityPosts.setDetails(app, [
                     {

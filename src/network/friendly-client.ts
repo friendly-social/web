@@ -1,4 +1,4 @@
-import {UserDetails} from '@/types/user-details';
+import {UserDetails, UserId} from '@/types/user-details';
 import {FileDescriptor} from '@/types/file-descriptor';
 import {BackendLocale} from './backend-locale';
 import axios, {AxiosInstance} from 'axios';
@@ -67,7 +67,7 @@ export interface FriendlyClient {
     ): Promise<Result<void, NetworkError>>;
     communityPost(
         request: CommunityPostRequest,
-    ): Promise<Result<CommunityPostDescriptor, NetworkError>>;
+    ): Promise<Result<CommunityPostDetailsPlain, NetworkError>>;
     communityList(
         request: CommunityListRequest,
     ): Promise<Result<CommunityListResponse, NetworkError>>;
@@ -83,7 +83,7 @@ export interface FriendlyClient {
     communityEdit(
         id: CommunityPostId,
         request: CommunityEditRequest,
-    ): Promise<Result<void, NetworkError>>;
+    ): Promise<Result<CommunityPostDetailsPlain, NetworkError>>;
     communityRead({
         id,
         accessHash,
@@ -387,10 +387,10 @@ export class FriendlyClientImpl implements FriendlyClient {
 
     communityPost(
         request: CommunityPostRequest,
-    ): Promise<Result<CommunityPostDescriptor, NetworkError>> {
+    ): Promise<Result<CommunityPostDetailsPlain, NetworkError>> {
         return this.safeRequest(
             this.client
-                .post<CommunityPostDescriptor>('/community', request)
+                .post<CommunityPostDetailsPlain>('/community', request)
                 .then(r => r.data),
         );
     }
@@ -455,11 +455,14 @@ export class FriendlyClientImpl implements FriendlyClient {
     communityEdit(
         id: CommunityPostId,
         request: CommunityEditRequest,
-    ): Promise<Result<void, NetworkError>> {
+    ): Promise<Result<CommunityPostDetailsPlain, NetworkError>> {
         return this.safeRequest(
             this.client
-                .post(`/community/${id}/edit`, request)
-                .then(() => undefined),
+                .post<CommunityPostDetailsPlain>(
+                    `/community/${id}/edit`,
+                    request,
+                )
+                .then(r => r.data),
         );
     }
 
@@ -639,8 +642,53 @@ export type CommunityPostAccessHash = string & {
 
 export interface CommunityPostRequest {
     replyTo?: CommunityPostDescriptor;
-    text: string;
+    rich: CommunityPostRichPayload;
     continueThread?: boolean;
+}
+
+export const CommunityPostRichPayload = {
+    MaxLength: 10_240,
+    MaxEntities: 1000,
+};
+
+export type CommunityPostRichPayload = RichPayload & {
+    readonly __brand: unique symbol;
+};
+
+export type CreateCommunityPostRichPayload =
+    | {
+          type: 'ok';
+          payload: CommunityPostRichPayload;
+      }
+    | {
+          type: 'fail';
+          message: string;
+      };
+
+export function createCommunityPostRichPayload(
+    payload: RichPayload,
+): CreateCommunityPostRichPayload {
+    const {markdown, entities} = payload;
+    if (markdown.length > CommunityPostRichPayload.MaxLength) {
+        return {
+            type: 'fail',
+            message:
+                'CommunityPostRichPayload.markdown cannot be longer than ' +
+                CommunityPostRichPayload.MaxLength,
+        };
+    }
+    if (Object.keys(entities).length > CommunityPostRichPayload.MaxEntities) {
+        return {
+            type: 'fail',
+            message:
+                'CommunityPostRichPayload.entities cannot be longer than ' +
+                CommunityPostRichPayload.MaxEntities,
+        };
+    }
+    return {
+        type: 'ok',
+        payload: payload as CommunityPostRichPayload,
+    };
 }
 
 export interface CommunityListRequest {
@@ -682,7 +730,7 @@ export interface CommunityDeleteRequest {
 }
 
 export interface CommunityEditRequest {
-    text: EditField<string>;
+    rich: EditField<CommunityPostRichPayload>;
 }
 
 export interface CommunityReadRequest {
@@ -727,7 +775,7 @@ export interface CommunityPostDetailsPlain {
     instant: string;
     replyPreviews: UserDetails[];
     newUnreadId: CommunityPostId | null;
-    text: string;
+    rich: RichDetails;
     owner: UserDetails;
     edited: boolean;
 }
@@ -797,4 +845,26 @@ export interface FilePreuploadDescriptor {
     id: number;
     accessHash: string;
     readonly __brand: unique symbol;
+}
+
+export type RichEntityId = number & {readonly __brand: unique symbol};
+
+export interface RichPayload {
+    markdown: string;
+    entities: Record<RichEntityId, RichEntityPayload[]>;
+}
+
+export interface RichEntityPayload {
+    type: 'mention';
+    userId: UserId;
+}
+
+export interface RichDetails {
+    markdown: string;
+    entities: RichEntityDetails[];
+}
+
+export interface RichEntityDetails {
+    type: 'mention';
+    user: UserDetails;
 }
