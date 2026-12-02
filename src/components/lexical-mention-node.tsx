@@ -150,7 +150,7 @@ export function MentionsPlugin({
         if (network === null) return null;
         return network.filter(user => {
             if (!query) return true;
-            return user.nickname.includes(query);
+            return user.nickname.toLowerCase().includes(query.toLowerCase());
         });
     }, [network, query]);
 
@@ -235,7 +235,8 @@ function RenderMenu(
         <div
             className={cn(
                 'flex flex-col bg-background w-max gap-2 py-2 rounded-lg',
-                'border-border border-1 cursor-pointer',
+                'border-border border-1 cursor-pointer overflow-y-auto',
+                'max-h-[40dvh] scrollbar-none',
             )}
         >
             {itemProps.options.map((option, i) => (
