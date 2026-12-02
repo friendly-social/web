@@ -16,6 +16,7 @@ import {communityPosts} from '@/services/community-posts-service';
 import {CommunityPostId} from '@/network/friendly-client';
 import {cn} from '@/lib/utils';
 import {useEffect, useRef, useState, lazy} from 'react';
+import {UserDescriptor} from '@/types/user-details';
 
 const MarkdownArea = lazy(() =>
     import('@/components/ui/markdown-area').then(m => ({
@@ -101,15 +102,13 @@ function CommunityPostCardPlain({
 
     const imagePreviewer = useImagePreviewerController();
 
-    async function navigateProfile(event: React.MouseEvent) {
+    async function navigateProfile(
+        event: React.MouseEvent,
+        descriptor: UserDescriptor,
+    ) {
         event.stopPropagation();
-        await storage.userAccessHashes.save([
-            {
-                id: post.owner.id,
-                accessHash: post.owner.accessHash,
-            },
-        ]);
-        await navigate(`/user/${post.owner.id}`);
+        await storage.userAccessHashes.save([descriptor]);
+        await navigate(`/user/${descriptor.id}`);
     }
 
     interface NavigateRepliesProps {
@@ -142,7 +141,7 @@ function CommunityPostCardPlain({
             <div className="flex gap-3">
                 <StyledAvatar
                     avatarClassName="w-10 h-10 cursor-pointer"
-                    onClick={event => void navigateProfile(event)}
+                    onClick={event => void navigateProfile(event, post.owner)}
                     src={avatarUrl}
                     nickname={post.owner.nickname}
                 />
@@ -155,7 +154,7 @@ function CommunityPostCardPlain({
                                     window.getSelection()?.isCollapsed === false
                                 )
                                     return;
-                                void navigateProfile(event);
+                                void navigateProfile(event, post.owner);
                             }}
                         >
                             {post.owner.nickname}
@@ -178,7 +177,13 @@ function CommunityPostCardPlain({
                             ],
                         )}
                         ref={textRef}
-                        text={post.rich.markdown}
+                        render={{
+                            rich: post.rich,
+                            mention: {
+                                onClick: (event, user) =>
+                                    void navigateProfile(event, user),
+                            },
+                        }}
                         onImageClick={e => {
                             e.stopPropagation();
                             void imagePreviewer.setPayload({

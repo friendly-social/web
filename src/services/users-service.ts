@@ -55,7 +55,7 @@ function ensureCachedSelf(app: AppContext): Promise<UserDetailsResponse> {
 }
 
 function ensureFreshSelf(app: AppContext): Promise<UserDetailsResponse> {
-    return app.queryClient.fetchQuery({
+    return app.queryClient.query({
         ...selfOptions(app),
         retry: true,
         staleTime: 0,
@@ -72,9 +72,11 @@ function useSelf(app: AppContext): Resource<UserDetailsResponse> {
 }
 
 function prefetchDetails(app: AppContext, id: UserId) {
-    return app.queryClient.prefetchQuery({
-        ...userOptions(app, id),
-    });
+    return app.queryClient
+        .query({
+            ...userOptions(app, id),
+        })
+        .catch(() => {});
 }
 
 export const users = {

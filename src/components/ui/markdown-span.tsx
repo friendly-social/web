@@ -1,6 +1,5 @@
 import 'katex/dist/katex.min.css';
 import React from 'react';
-import {Image} from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import {cn} from '@/lib/utils';
 import remarkBreaks from 'remark-breaks';
@@ -8,8 +7,11 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
-import rehypeSanitize from 'rehype-sanitize';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import remarkGemoji from 'remark-gemoji';
+import * as entity from '@/components/ui/entity';
+import { createRichEntityId, RichDetails } from '@/network/rich-text';
+import { UserDetails } from '@/types/user-details';
 
 const linkClass = cn(
     'font-medium text-primary underline underline-offset-4',
@@ -17,16 +19,43 @@ const linkClass = cn(
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
 );
 
+const sanitizeSchema = {
+    ...defaultSchema,
+    protocols: {
+        ...defaultSchema.protocols,
+        src: ['http', 'https', 'friendly'],
+    },
+};
+
 export interface MarkdownSpanProps {
-    text: string;
+    render: {
+        string: string;
+    } | {
+        rich: RichDetails;
+        mention: {
+            onClick?: (
+                event: React.MouseEvent,
+                user: UserDetails,
+            ) => void;
+        };
+    };
+    singleLine: boolean;
 }
 
-function MarkdownSpanComponent({text}: MarkdownSpanProps) {
+function MarkdownSpanComponent({render, singleLine}: MarkdownSpanProps) {
+
+    function Br() {
+        if (singleLine) return;
+        return <br className="last:hidden" />;
+    }
+
     return (
         <span className="align-baseline">
             <ReactMarkdown
                 remarkPlugins={[remarkBreaks, remarkGfm, remarkGemoji, remarkMath]}
-                rehypePlugins={[rehypeRaw, rehypeSanitize, rehypeKatex]}
+                rehypePlugins={[rehypeRaw, [rehypeSanitize, sanitizeSchema], rehypeKatex]}
+                // url sanitization happens in rehypeSanitize
+                urlTransform={url => url}
                 components={{
                     a: ({children}) => (
                         <span className={linkClass}>
@@ -40,7 +69,24 @@ function MarkdownSpanComponent({text}: MarkdownSpanProps) {
                     h4: ({ children }) => <><b>{children}</b><Br /></>,
                     h5: ({ children }) => <><b>{children}</b><Br /></>,
                     h6: ({ children }) => <><b>{children}</b><Br /></>,
-                    img: () => <><Image className="inline h-[0.8em] w-[0.8em] align-baseline" /></>,
+                    img: (props) => (
+                        (
+                            props.src?.startsWith(entityPrefix) &&
+                                "rich" in render
+                        )
+                            ? (
+                                <EntityGuarded
+                                    rich={render.rich}
+                                    url={props.src}
+                                    mention={render.mention} />
+                            ) : (
+                                <img
+                                    className={cn(
+                                        "inline h-[1em] w-[1em] align-baseline rounded-sm",
+                                    )}
+                                    {...props} />
+                            )
+                    ),
                     ol: ({children}) => <ol className="list-decimal list-inside">
                         {children}
                     </ol>,
@@ -60,16 +106,42 @@ function MarkdownSpanComponent({text}: MarkdownSpanProps) {
                             {children}
                         </span>
                     ),
+                    br: () => singleLine ? <></> : <br />,
                 }}
             >
-                {text}
+                {("string" in render)
+                    ? render.string
+                    : render.rich.markdown}
             </ReactMarkdown>
         </span>
     );
 }
 
-function Br() {
-    return <br className="last:hidden" />
+interface EntityGuardedProps {
+    rich: RichDetails;
+    url: string;
+    mention: {
+        onClick?: (
+            event: React.MouseEvent,
+            user: UserDetails,
+        ) => void;
+    };
+}
+
+const entityPrefix = "friendly://entity?id="
+
+function EntityGuarded({rich, url, mention}: EntityGuardedProps) {
+    const idString = url.substring(entityPrefix.length);
+    const idInt = parseInt(idString);
+    if (Number.isNaN(idInt)) return;
+    const id = createRichEntityId(idInt);
+    if (!(id in rich.entities)) return;
+    const details = rich.entities[id];
+    return (
+        <entity.Content
+            details={details}
+            mention={mention} />
+    );
 }
 
 export const MarkdownSpan = React.memo(MarkdownSpanComponent);

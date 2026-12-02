@@ -56,7 +56,9 @@ export function ProfileDescription({
                     'duration-300 ease-in-out',
                     !expanded && 'line-clamp-4 sm:line-clamp-3',
                 )}
-                text={description}
+                render={{
+                    string: description,
+                }}
                 ref={descriptionRef}
                 onImageClick={e => {
                     e.stopPropagation();

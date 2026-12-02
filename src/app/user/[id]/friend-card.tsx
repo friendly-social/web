@@ -51,7 +51,10 @@ export function FriendCard({friend}: {friend: UserDetails}) {
                 <div className="h-2" />
                 <div className="text-center w-full text-xs text-muted-foreground wrap-anywhere line-clamp-3">
                     <MarkdownSpan
-                        text={friend.description ?? t('no_description')}
+                        render={{
+                            string: friend.description ?? t('no_description'),
+                        }}
+                        singleLine={false}
                     />
                 </div>
             </div>

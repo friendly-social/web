@@ -1,4 +1,6 @@
 import {$createImageNode, $isImageNode} from '@/components/lexical-image-node';
+import {$isMentionNode} from '@/components/lexical-mention-node';
+import {UserDetails, UserId} from '@/types/user-details';
 import {
     $createLineBreakNode,
     $createParagraphNode,
@@ -20,22 +22,42 @@ import {unified} from 'unified';
  * Markdown: ![](friendly://entity?id=0)
  * HTML: <friendly-entity id="0"></friendly-entity>
  */
-export interface RichText {
+export interface RichPayload {
     markdown: string;
-    entities: Record<RichTextEntityId, RichTextEntity>;
+    entities: Record<RichEntityId, RichEntityPayload>;
 }
 
-export type RichTextEntityId = number & {readonly __brand: unique symbol};
+export const EmptyRichPayload: RichPayload = {markdown: '', entities: {}};
+export const EmptyRichDetails: RichDetails = {markdown: '', entities: {}};
 
-export type RichTextEntity = {type: 'image'; url: string} | {type: never};
+export type RichEntityId = number & {readonly __brand: unique symbol};
 
-export const EmptyRichText: RichText = {markdown: '', entities: []};
+export function createRichEntityId(number: number): RichEntityId {
+    return number as RichEntityId;
+}
 
-export const richTextParser = unified().use(remarkParse);
+export interface RichEntityPayload {
+    type: 'mention';
+    userId: UserId;
+}
 
-export function $appendFromRichText(
+export interface RichDetails {
+    markdown: string;
+    entities: Record<RichEntityId, RichEntityDetails>;
+}
+
+export type RichEntityDetails = RichEntityDetailsMention | {type: never};
+
+export interface RichEntityDetailsMention {
+    type: 'mention';
+    user: UserDetails;
+}
+
+export const richPayloadParser = unified().use(remarkParse);
+
+export function $appendFromRichPayload(
     node: ElementNode,
-    text: RichText,
+    text: RichPayload,
     parsed: mdast.Root,
 ) {
     const paragraph = $createParagraphNode();
@@ -78,19 +100,45 @@ function $importText(node: ElementNode, text: string) {
     }
 }
 
-export function convertToRichText(node: LexicalNode): RichText {
-    const {markdown, entities} = convertToRichTextRecursion(node);
+export function convertToRichPayload({
+    markdown,
+    entities,
+}: RichDetails): RichPayload {
+    const payloads: Record<RichEntityId, RichEntityPayload> = {};
+    for (const [id, entity] of Object.entries(entities)) {
+        let payload: RichEntityPayload;
+        switch (entity.type) {
+            case 'mention':
+                payload = {
+                    type: 'mention',
+                    userId: entity.user.id,
+                };
+                break;
+            default:
+                entity satisfies never;
+                continue;
+        }
+        payloads[id as unknown as RichEntityId] = payload;
+    }
+    return {
+        markdown,
+        entities: payloads,
+    };
+}
+
+export function convertToRichDetails(node: LexicalNode): RichDetails {
+    const {markdown, entities} = convertToRichDetailsRecursion(node, 0);
     return {
         markdown: markdown.trim(),
         entities,
     };
 }
 
-function convertToRichTextRecursion(
+function convertToRichDetailsRecursion(
     node: LexicalNode,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    nonce: number = 0,
-): RichText {
+
+    nonce: number,
+): RichDetails {
     if ($isRootNode(node)) {
         return node.getChildren().reduce(
             (acc, node) => {
@@ -98,10 +146,11 @@ function convertToRichTextRecursion(
                 if (acc.markdown.length !== 0) {
                     markdown = markdown + '\n';
                 }
-                const richText = convertToRichTextRecursion(node);
+                const richDetails = convertToRichDetailsRecursion(node, nonce);
+                nonce += Object.keys(richDetails.entities).length;
                 return {
-                    markdown: markdown + richText.markdown,
-                    entities: Object.assign(acc.entities, richText.entities),
+                    markdown: markdown + richDetails.markdown,
+                    entities: Object.assign(acc.entities, richDetails.entities),
                 };
             },
             {markdown: '', entities: {}},
@@ -110,10 +159,11 @@ function convertToRichTextRecursion(
     if ($isParagraphNode(node)) {
         return node.getChildren().reduce(
             (acc, node) => {
-                const richText = convertToRichTextRecursion(node);
+                const richDetails = convertToRichDetailsRecursion(node, nonce);
+                nonce += Object.keys(richDetails.entities).length;
                 return {
-                    markdown: acc.markdown + richText.markdown,
-                    entities: Object.assign(acc.entities, richText.entities),
+                    markdown: acc.markdown + richDetails.markdown,
+                    entities: Object.assign(acc.entities, richDetails.entities),
                 };
             },
             {markdown: '', entities: {}},
@@ -122,24 +172,32 @@ function convertToRichTextRecursion(
     if ($isImageNode(node)) {
         return {
             markdown: `![](${node.$getSrc()})`,
-            entities: [],
+            entities: {},
+        };
+    }
+    if ($isMentionNode(node)) {
+        return {
+            markdown: `![](friendly://entity?id=${nonce})`,
+            entities: {
+                [nonce]: node.$getDetails(),
+            },
         };
     }
     if ($isTextNode(node)) {
         return {
             markdown: node.getTextContent(),
-            entities: [],
+            entities: {},
         };
     }
     if ($isLineBreakNode(node)) {
         return {
             markdown: '\n',
-            entities: [],
+            entities: {},
         };
     }
     console.error('Unknown node', node.getType());
     return {
         markdown: '',
-        entities: [],
+        entities: {},
     };
 }

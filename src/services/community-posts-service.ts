@@ -189,7 +189,7 @@ function useCachedQuery(app: AppContext) {
         }
         let cancelled = false;
         void (async () => {
-            const firstPage = await app.queryClient.fetchQuery({
+            const firstPage = await app.queryClient.query({
                 queryKey: [...key, 'refetch'],
                 queryFn: () => listQueryFn(app, null),
             });
@@ -234,29 +234,33 @@ export interface PrefetchDetailsOptions {
     staleTime: number;
 }
 
-function prefetchDetails(
+async function prefetchDetails(
     app: AppContext,
     id: CommunityPostId,
     options?: PrefetchDetailsOptions,
 ): Promise<void> {
-    return app.queryClient.prefetchQuery({
-        ...postDetailsOptions(app, id),
-        ...options,
-    });
+    await app.queryClient
+        .query({
+            ...postDetailsOptions(app, id),
+            ...options,
+        })
+        .catch(() => {});
 }
 
 export interface PrefetchListOptions {
     staleTime: number;
 }
 
-function prefetchList(
+async function prefetchList(
     app: AppContext,
     options?: PrefetchListOptions,
 ): Promise<void> {
-    return app.queryClient.prefetchInfiniteQuery({
-        ...listOptions(app),
-        ...options,
-    });
+    await app.queryClient
+        .infiniteQuery({
+            ...listOptions(app),
+            ...options,
+        })
+        .catch(() => {});
 }
 
 export const communityPosts = {

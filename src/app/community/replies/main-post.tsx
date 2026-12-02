@@ -39,17 +39,19 @@ import {
     $getRoot,
     $isLineBreakNode,
     $isParagraphNode,
-    COMMAND_PRIORITY_HIGH,
+    COMMAND_PRIORITY_LOW,
     HISTORY_MERGE_TAG,
     KEY_ENTER_COMMAND,
     type LexicalEditor,
 } from 'lexical';
 import {
-    $appendFromRichText,
-    convertToRichText,
-    EmptyRichText,
-    RichText,
-    richTextParser,
+    $appendFromRichPayload,
+    convertToRichDetails,
+    convertToRichPayload,
+    EmptyRichDetails,
+    RichDetails,
+    RichPayload,
+    richPayloadParser,
 } from '@/network/rich-text';
 import {useLatest} from '@/use-latest';
 import {
@@ -64,6 +66,7 @@ import {useAppRouter} from '@/components/app-router-provider';
 import {StyledDialogWrapper} from '@/components/styled-dialog-wrapper';
 import {Dialog} from 'radix-ui';
 import {Spinner} from '@/components/ui/spinner';
+import {UserDescriptor} from '@/types/user-details';
 
 const MarkdownArea = lazy(() =>
     import('@/components/ui/markdown-area').then(m => ({
@@ -122,10 +125,10 @@ export function MainPostCard({
     useSubmitOnEnter();
     useShowKeyboard();
 
-    const text = useRichTextView();
+    const rich = useRichPayload();
 
-    const textTooLong = text.markdown.length > 10240;
-    const showTextLength = text.markdown.length > 999;
+    const textTooLong = rich.markdown.length > 10240;
+    const showTextLength = rich.markdown.length > 999;
 
     const self = users.useSelf(app);
 
@@ -167,7 +170,7 @@ export function MainPostCard({
     const forbidSubmit =
         isSubmitting ||
         attachImageMutation.isPending ||
-        !text.markdown.trim() ||
+        !rich.markdown.trim() ||
         textTooLong;
 
     function startEditing() {
@@ -184,12 +187,12 @@ export function MainPostCard({
         switch (action) {
             case 'send':
                 createMutationDecorator({
-                    text: text.markdown,
+                    rich: convertToRichPayload(rich),
                     showKeyboard: true,
                 });
                 break;
             case 'edit':
-                editMutation.mutate(text.markdown);
+                editMutation.mutate(convertToRichPayload(rich));
                 break;
             default:
                 action satisfies never;
@@ -228,15 +231,15 @@ export function MainPostCard({
                 break;
         }
 
-    function useRichTextView(): RichText {
-        const [text, setText] = useState(EmptyRichText);
+    function useRichPayload(): RichDetails {
+        const [text, setText] = useState(EmptyRichDetails);
         useLayoutEffect(() => {
             editor().read(() => {
-                setText(convertToRichText($getRoot()));
+                setText(convertToRichDetails($getRoot()));
             });
             const updates = editor().registerUpdateListener(({editorState}) => {
                 editorState.read(() => {
-                    setText(convertToRichText($getRoot()));
+                    setText(convertToRichDetails($getRoot()));
                 });
             });
             return () => {
@@ -297,11 +300,11 @@ export function MainPostCard({
                 throw new Error('Can only edit plain posts');
             }
             const markdown = details.post.rich.markdown;
-            const root = richTextParser.parse(markdown);
+            const root = richPayloadParser.parse(markdown);
             editor().update(
                 () => {
                     $getRoot().clear();
-                    $appendFromRichText(
+                    $appendFromRichPayload(
                         $getRoot(),
                         {markdown, entities: {}},
                         root,
@@ -345,7 +348,7 @@ export function MainPostCard({
     }
 
     function createMutationDecorator(props: {
-        text: string;
+        rich: RichPayload;
         showKeyboard: boolean;
         confirmed?: boolean;
     }) {
@@ -365,10 +368,10 @@ export function MainPostCard({
                 editorRef={editorRef}
                 key={action}
                 action={action}
-                text={text}
+                rich={rich}
                 textTooLong={textTooLong}
                 showTextLength={showTextLength}
-                textLength={text.markdown.length}
+                textLength={rich.markdown.length}
                 forbidSubmit={forbidSubmit}
                 isSubmitting={isSubmitting}
                 onSubmit={onSubmit}
@@ -390,11 +393,14 @@ export function MainPostCard({
                             const showKeyboard =
                                 inputRef?.current === document.activeElement;
                             if (
-                                text.markdown.length === 0 &&
+                                rich.markdown.length === 0 &&
                                 action === 'send'
                             ) {
                                 createMutationDecorator({
-                                    text: emoji,
+                                    rich: {
+                                        markdown: emoji,
+                                        entities: {},
+                                    },
                                     showKeyboard,
                                 });
                             } else {
@@ -419,7 +425,7 @@ interface InputFieldProps {
     ref: RefObject<HTMLDivElement | null>;
     editorRef: RefObject<LexicalEditor | null>;
     action: InputAction;
-    text: RichText;
+    rich: RichDetails;
     textTooLong: boolean;
     showTextLength: boolean;
     textLength: number;
@@ -435,7 +441,7 @@ function InputField({
     ref,
     editorRef,
     action,
-    text,
+    rich,
     textTooLong,
     showTextLength,
     forbidSubmit,
@@ -502,6 +508,16 @@ function InputField({
         };
     }, [preview]);
 
+    const networkProvider = async () => {
+        const network = await app.queryClient.query({
+            queryKey: ['networkDetails'],
+            queryFn: async () =>
+                forceUnwrap(await app.backend.getNetworkDetails()),
+            staleTime: 0,
+        });
+        return network.friends;
+    };
+
     return (
         <div
             className={cn(
@@ -519,7 +535,12 @@ function InputField({
                 {preview && (
                     <MarkdownArea
                         className="text-foreground"
-                        text={text.markdown}
+                        render={{
+                            rich: rich,
+                            mention: {
+                                onClick: undefined,
+                            },
+                        }}
                         onImageClick={e => {
                             e.stopPropagation();
                             void imagePreviewer.setPayload({
@@ -542,6 +563,7 @@ function InputField({
                     placeholderClassName="text-sm mt-2.5"
                     onPaste={onPaste}
                     placeholder={t('reply-placeholder')}
+                    mentions={{networkProvider}}
                 />
                 <div className="w-full flex">
                     {textTooLong ? (
@@ -557,7 +579,7 @@ function InputField({
                                 textTooLong ? 'text-destructive' : '',
                             )}
                         >
-                            {text.markdown.length} / 10240
+                            {rich.markdown.length} / 10240
                         </div>
                     ) : undefined}
                 </div>
@@ -661,15 +683,13 @@ function MainPostCardPlain({
         void navigator.clipboard?.writeText(post.rich.markdown);
     }
 
-    async function navigateProfile(event: React.MouseEvent) {
+    async function navigateProfile(
+        event: React.MouseEvent,
+        descriptor: UserDescriptor,
+    ) {
         event.stopPropagation();
-        await storage.userAccessHashes.save([
-            {
-                id: post.owner.id,
-                accessHash: post.owner.accessHash,
-            },
-        ]);
-        await navigate(`/user/${post.owner.id}`);
+        await storage.userAccessHashes.save([descriptor]);
+        await navigate(`/user/${descriptor.id}`);
     }
 
     return (
@@ -686,7 +706,7 @@ function MainPostCardPlain({
             <div className="flex gap-3">
                 <StyledAvatar
                     avatarClassName="w-10 h-10 cursor-pointer"
-                    onClick={event => void navigateProfile(event)}
+                    onClick={event => void navigateProfile(event, post.owner)}
                     src={avatarUrl}
                     nickname={post.owner.nickname}
                 />
@@ -699,7 +719,7 @@ function MainPostCardPlain({
                                     window.getSelection()?.isCollapsed === false
                                 )
                                     return;
-                                void navigateProfile(event);
+                                void navigateProfile(event, post.owner);
                             }}
                         >
                             {post.owner.nickname}
@@ -723,7 +743,13 @@ function MainPostCardPlain({
                     </div>
                     <MarkdownArea
                         className="text-foreground break-words"
-                        text={post.rich.markdown}
+                        render={{
+                            rich: post.rich,
+                            mention: {
+                                onClick: (event, user) =>
+                                    void navigateProfile(event, user),
+                            },
+                        }}
                         onImageClick={e => {
                             e.stopPropagation();
                             void imagePreviewer.setPayload({
@@ -887,11 +913,11 @@ function useCreateMutation({
     }
 
     return useMutation({
-        mutationFn: async (props: {text: string; showKeyboard: boolean}) => {
-            const createRich = createCommunityPostRichPayload({
-                markdown: props.text.trim(),
-                entities: {},
-            });
+        mutationFn: async (props: {
+            rich: RichPayload;
+            showKeyboard: boolean;
+        }) => {
+            const createRich = createCommunityPostRichPayload(props.rich);
             if (createRich.type !== 'ok') {
                 throw new Error(createRich.message);
             }
@@ -945,11 +971,9 @@ function useEditMutation({details, onSuccess}: UseEditMutationProps) {
     const t = useTranslations('replies');
 
     return useMutation({
-        mutationFn: async (text: string) => {
-            const createRich = createCommunityPostRichPayload({
-                markdown: text.trim(),
-                entities: {},
-            });
+        mutationFn: async (rich: RichPayload) => {
+            const createRich = createCommunityPostRichPayload(rich);
+
             if (createRich.type !== 'ok') {
                 throw new Error(createRich.message);
             }
@@ -1147,12 +1171,12 @@ function registerEnter(editor: LexicalEditor, handleSubmit: () => void) {
             event.preventDefault();
             return true;
         },
-        COMMAND_PRIORITY_HIGH,
+        COMMAND_PRIORITY_LOW,
     );
 }
 
 interface ThreadConfirmPayload {
-    text: string;
+    rich: RichPayload;
     showKeyboard: boolean;
 }
 
@@ -1196,7 +1220,7 @@ export function useThreadConfirmDialogController(): ThreadConfirmDialogControlle
 
 interface ThreadConfirmDialogProps {
     controller: ThreadConfirmDialogController;
-    onConfirm: (props: {text: string; showKeyboard: boolean}) => void;
+    onConfirm: (props: {rich: RichPayload; showKeyboard: boolean}) => void;
     loading: boolean;
 }
 

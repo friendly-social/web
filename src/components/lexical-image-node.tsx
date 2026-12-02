@@ -43,6 +43,10 @@ export class ImageNode extends DecoratorNode<ReactNode> {
         return true;
     }
 
+    isKeyboardSelectable(): false {
+        return false;
+    }
+
     decorate(): ReactNode {
         return <img className="rounded-lg" src={this.$getSrc()} />;
     }

@@ -57,7 +57,7 @@ function useCachedQuery(app: AppContext) {
         }
         let cancelled = false;
         void (async () => {
-            const firstPage = await app.queryClient.fetchQuery({
+            const firstPage = await app.queryClient.query({
                 queryKey: [...key, 'refetch'],
                 queryFn: () => listQueryFn(app, null),
             });

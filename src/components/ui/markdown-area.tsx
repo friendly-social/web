@@ -18,6 +18,9 @@ import {oneDark} from 'react-syntax-highlighter/dist/esm/styles/prism'
 import type { Root } from 'mdast';
 import { visit } from 'unist-util-visit';
 import { VFile } from 'vfile';
+import { createRichEntityId, RichDetails } from '@/network/rich-text';
+import * as entity from '@/components/ui/entity';
+import { UserDetails } from '@/types/user-details';
 
 const linkClass = cn(
     'font-medium text-primary underline underline-offset-4',
@@ -28,6 +31,10 @@ const linkClass = cn(
 const sanitizeSchema = {
     ...defaultSchema,
     tagNames: [...defaultSchema.tagNames || [], 'audio'],
+    protocols: {
+        ...defaultSchema.protocols,
+        src: ['http', 'https', 'friendly'],
+    },
     attributes: {
         ...defaultSchema.attributes,
         audio: ['src'],
@@ -35,14 +42,24 @@ const sanitizeSchema = {
 }
 
 interface MarkdownAreaProps {
-    text: string;
+    render: {
+        string: string;
+    } | {
+        rich: RichDetails;
+        mention: {
+            onClick?: (
+                event: React.MouseEvent,
+                user: UserDetails,
+            ) => void;
+        };
+    };
     className?: string;
     ref?: React.Ref<HTMLDivElement>;
     onImageClick?: (event: React.MouseEvent<HTMLImageElement>) => void;
 }
 
 function MarkdownAreaComponent(
-    {text, className, ref, onImageClick}: MarkdownAreaProps,
+    {render, className, ref, onImageClick}: MarkdownAreaProps,
 ) {
     const codeStyle = useCodeStyle();
 
@@ -58,15 +75,28 @@ function MarkdownAreaComponent(
             <ReactMarkdown
                 remarkPlugins={[remarkBreaks, remarkGfm, remarkGemoji, injectPlaintext, avoidEmptyLists, remarkMath]}
                 rehypePlugins={[rehypeRaw, [rehypeSanitize, sanitizeSchema], rehypeKatex]}
+                // url sanitization happens in rehypeSanitize
+                urlTransform={url => url}
                 components={{
                     img: ({ node: _, ...props }) => (
-                        <img
-                            onClick={onImageClick}
-                            className={cn(
-                                "rounded-lg max-h-[70vh]",
-                                onImageClick ? 'cursor-pointer' : '',
-                            )}
-                            {...props} />
+                        (
+                            props.src?.startsWith(entityPrefix) &&
+                                "rich" in render
+                        )
+                            ? (
+                                <EntityGuarded
+                                    rich={render.rich}
+                                    url={props.src}
+                                    mention={render.mention} />
+                            ) : (
+                                <img
+                                    onClick={onImageClick}
+                                    className={cn(
+                                        "rounded-lg max-h-[70vh]",
+                                        onImageClick ? 'cursor-pointer' : '',
+                                    )}
+                                    {...props} />
+                            )
                     ),
                     a: ({href, children}) => (
                         <a
@@ -148,9 +178,38 @@ function MarkdownAreaComponent(
                     ),
                 }}
             >
-                {text}
+                {("string" in render)
+                    ? render.string
+                    : render.rich.markdown}
             </ReactMarkdown>
         </div>
+    );
+}
+
+interface EntityGuardedProps {
+    rich: RichDetails;
+    url: string;
+    mention: {
+        onClick?: (
+            event: React.MouseEvent,
+            user: UserDetails,
+        ) => void;
+    };
+}
+
+const entityPrefix = "friendly://entity?id="
+
+function EntityGuarded({rich, url, mention}: EntityGuardedProps) {
+    const idString = url.substring(entityPrefix.length);
+    const idInt = parseInt(idString);
+    if (Number.isNaN(idInt)) return;
+    const id = createRichEntityId(idInt);
+    if (!(id in rich.entities)) return;
+    const details = rich.entities[id];
+    return (
+        <entity.Content
+            details={details}
+            mention={mention} />
     );
 }
 

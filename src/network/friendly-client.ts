@@ -1,10 +1,11 @@
-import {UserDetails, UserId} from '@/types/user-details';
+import {UserDetails} from '@/types/user-details';
 import {FileDescriptor} from '@/types/file-descriptor';
 import {BackendLocale} from './backend-locale';
 import axios, {AxiosInstance} from 'axios';
 import {NetworkError} from '@/network/errors';
 import {backendConfig} from './backend-config';
 import {err, ok, Result} from './result';
+import {RichDetails, RichPayload} from './rich-text';
 
 export const LATEST_COMPATIBLE = 2;
 
@@ -849,26 +850,4 @@ export interface FilePreuploadDescriptor {
     id: number;
     accessHash: string;
     readonly __brand: unique symbol;
-}
-
-export type RichEntityId = number & {readonly __brand: unique symbol};
-
-export interface RichPayload {
-    markdown: string;
-    entities: Record<RichEntityId, RichEntityPayload[]>;
-}
-
-export interface RichEntityPayload {
-    type: 'mention';
-    userId: UserId;
-}
-
-export interface RichDetails {
-    markdown: string;
-    entities: RichEntityDetails[];
-}
-
-export interface RichEntityDetails {
-    type: 'mention';
-    user: UserDetails;
 }

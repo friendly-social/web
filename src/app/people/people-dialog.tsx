@@ -170,7 +170,9 @@ export function PeopleDialog({
                 <div className="break-words text-sm leading-6 text-foreground">
                     {selectedCard.details.description ? (
                         <MarkdownArea
-                            text={selectedCard.details.description}
+                            render={{
+                                string: selectedCard.details.description,
+                            }}
                             onImageClick={e => {
                                 e.stopPropagation();
                                 void imagePreviewer.setPayload({

@@ -356,7 +356,14 @@ function ReplyActivityCard({
             </span>
             <span className="line-clamp-2 text-foreground break-words">
                 {text} "
-                <MarkdownSpan text={details.post.rich.markdown} />"
+                <MarkdownSpan
+                    render={{
+                        rich: details.post.rich,
+                        mention: {onClick: undefined},
+                    }}
+                    singleLine
+                />
+                "
             </span>
             <div className="flex-1" />
             <span
@@ -441,7 +448,15 @@ function IndirectRepliesActivityCard({
             <span className="line-clamp-2 text-foreground break-words">
                 {text}: "
                 {plainPost()?.rich?.markdown ? (
-                    <MarkdownSpan text={plainPost()!.rich.markdown} />
+                    <MarkdownSpan
+                        render={{
+                            rich: plainPost()!.rich,
+                            mention: {
+                                onClick: undefined,
+                            },
+                        }}
+                        singleLine
+                    />
                 ) : (
                     t('deleted_post')
                 )}

@@ -1,6 +1,5 @@
 import {useImagePreviewerController} from '@/components/image-previewer';
 import {cn} from '@/lib/utils';
-import {useBlockingQR} from '@/app/blocking-qr/page';
 import {forceUnwrap} from '@/network/result';
 import {users} from '@/services/users-service';
 import {useAppContext} from '@/app.context';
@@ -170,7 +169,6 @@ export function ProfilePage() {
     const backend = useBackend();
     const session = useSession();
     const queryClient = useQueryClient();
-    const blockingQR = useBlockingQR();
 
     const logOut = () => {
         queryClient.clear();
@@ -181,7 +179,7 @@ export function ProfilePage() {
     const userQuery = users.useSelf(app);
 
     const networkQuery = useQuery({
-        queryKey: ['networkDetails', blockingQR.shouldBlock],
+        queryKey: ['networkDetails'],
         queryFn: async () => forceUnwrap(await backend.getNetworkDetails()),
     });
 

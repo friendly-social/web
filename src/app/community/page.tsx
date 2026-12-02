@@ -47,11 +47,17 @@ import {
     $getRoot,
     $isLineBreakNode,
     $isParagraphNode,
-    COMMAND_PRIORITY_HIGH,
+    COMMAND_PRIORITY_LOW,
     KEY_ENTER_COMMAND,
     type LexicalEditor,
 } from 'lexical';
-import {convertToRichText, EmptyRichText, RichText} from '@/network/rich-text';
+import {
+    convertToRichDetails,
+    convertToRichPayload,
+    EmptyRichDetails,
+    RichDetails,
+    RichPayload,
+} from '@/network/rich-text';
 import {useLatest} from '@/use-latest';
 import {$createImageNode} from '@/components/lexical-image-node';
 import {createCommunityPostRichPayload} from '@/network/friendly-client';
@@ -222,7 +228,7 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
         return editorRef.current;
     }
 
-    const text = useRichText();
+    const rich = useRichDetails();
     const [preview, setPreview] = useState(false);
     const [showPreviewOption, setShowPreviewOption] = useState(false);
     const [adjuster, setAdjuster] = useState<AdjusterPayload>({type: 'close'});
@@ -237,8 +243,8 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
         queryFn: async () => forceUnwrap(await backend.getUserDetails2()),
     });
 
-    const textTooLong = text.markdown.length > 10240;
-    const showTextLength = text.markdown.length > 999;
+    const textTooLong = rich.markdown.length > 10240;
+    const showTextLength = rich.markdown.length > 999;
 
     const avatarUrl = useMemo(
         () =>
@@ -256,12 +262,12 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
     const forbidSend =
         createMutation.isPending ||
         attachImageMutation.isPending ||
-        !text.markdown.trim() ||
+        !rich.markdown.trim() ||
         textTooLong;
 
     function handleSend() {
         if (forbidSend) return;
-        createMutation.mutate(text.markdown);
+        createMutation.mutate(convertToRichPayload(rich));
     }
 
     const latest = useLatest({handleSend, saveEditor});
@@ -299,7 +305,7 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
                 event.preventDefault();
                 return true;
             },
-            COMMAND_PRIORITY_HIGH,
+            COMMAND_PRIORITY_LOW,
         );
     }
 
@@ -328,14 +334,16 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
         attachImageMutation.mutate({file, crop});
     }
 
-    function useRichText(): RichText {
-        const [text, setText] = useState(EmptyRichText);
+    function useRichDetails(): RichDetails {
+        const [text, setText] = useState(EmptyRichDetails);
         useLayoutEffect(() => {
             editor().read(() => {
-                setText(convertToRichText($getRoot()));
+                setText(convertToRichDetails($getRoot()));
             });
             return editor().registerUpdateListener(({editorState}) => {
-                editorState.read(() => setText(convertToRichText($getRoot())));
+                editorState.read(() =>
+                    setText(convertToRichDetails($getRoot())),
+                );
             });
         }, []);
         return text;
@@ -361,11 +369,8 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
 
     function useCreatePostMutation() {
         return useMutation({
-            mutationFn: async (text: string) => {
-                const createRich = createCommunityPostRichPayload({
-                    markdown: text,
-                    entities: {},
-                });
+            mutationFn: async (rich: RichPayload) => {
+                const createRich = createCommunityPostRichPayload(rich);
                 if (createRich.type !== 'ok') {
                     throw new Error(createRich.message);
                 }
@@ -428,6 +433,15 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
         });
     }
 
+    const networkProvider = async () => {
+        const network = await app.queryClient.query({
+            queryKey: ['networkDetails'],
+            queryFn: async () => forceUnwrap(await backend.getNetworkDetails()),
+            staleTime: 0,
+        });
+        return network.friends;
+    };
+
     const content = (
         <div className="w-full flex gap-3">
             <StyledAvatar
@@ -439,7 +453,10 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
                 {preview && (
                     <MarkdownArea
                         className="text-foreground mt-2"
-                        text={text.markdown}
+                        render={{
+                            rich: rich,
+                            mention: {onClick: undefined},
+                        }}
                         onImageClick={e => {
                             e.stopPropagation();
                             void imagePreviewer.setPayload({
@@ -460,6 +477,7 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
                     )}
                     onPaste={onPaste}
                     placeholder={t('placeholder')}
+                    mentions={{networkProvider}}
                 />
                 <div className="mt-2 w-full flex items-center">
                     {showTextLength ? (
@@ -469,11 +487,11 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
                                 textTooLong ? 'text-destructive' : '',
                             )}
                         >
-                            {text.markdown.length} / 10240
+                            {rich.markdown.length} / 10240
                         </div>
                     ) : undefined}
                     <div className="flex-1" />
-                    {text.markdown.length > 0 && (
+                    {rich.markdown.length > 0 && (
                         <Button
                             onClick={() => {
                                 richEditor.clearText(editor());

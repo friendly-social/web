@@ -19,6 +19,12 @@ import {PlainTextExtension} from '@lexical/plain-text';
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
 import {ImageNode} from './lexical-image-node';
 import {$generateNodesFromDOM} from '@lexical/html';
+import {
+    $createMentionNode,
+    MentionNode,
+    MentionsPlugin,
+} from './lexical-mention-node';
+import {createUserId, UserDetails} from '@/types/user-details';
 
 export function clearText(editor: LexicalEditor) {
     editor.update(() => {
@@ -41,7 +47,23 @@ export function appendText(editor: LexicalEditor, text: string) {
 }
 
 function $initialState() {
-    $getRoot().append($createParagraphNode());
+    const mention = $createMentionNode({
+        type: 'mention',
+        user: {
+            id: createUserId(1136),
+            accessHash: '',
+            nickname: 'Secret Comma',
+            email: null,
+            description: 'Hi',
+            interests: [],
+            avatar: null,
+            socialLink: null,
+            friendship: 'none',
+        },
+    });
+    const paragraph = $createParagraphNode();
+    paragraph.append(mention);
+    $getRoot().append(paragraph);
 }
 
 export interface ContentProps {
@@ -51,6 +73,9 @@ export interface ContentProps {
     placeholderClassName?: string;
     placeholder: string;
     onPaste: (event: ClipboardEvent) => boolean;
+    mentions?: {
+        networkProvider: () => Promise<UserDetails[]>;
+    };
 }
 
 export function Content({
@@ -60,6 +85,7 @@ export function Content({
     placeholderClassName,
     placeholder,
     onPaste: onUserPaste,
+    mentions,
 }: ContentProps) {
     function onPaste(event: ClipboardEvent): boolean {
         const files = event.clipboardData?.files?.length ?? 0;
@@ -129,6 +155,11 @@ export function Content({
                     }
                 />
                 <EditorRefPlugin editorRef={editorRef} />
+                {mentions && (
+                    <MentionsPlugin
+                        networkProvider={mentions.networkProvider}
+                    />
+                )}
             </LexicalExtensionComposer>
         </div>
     );
@@ -167,7 +198,7 @@ export function EditorRefPlugin({
 
 const appExtension = defineExtension({
     name: '[root]',
-    nodes: () => [ImageNode],
+    nodes: () => [ImageNode, MentionNode],
     onError: (error: unknown) => console.error(error),
     $initialEditorState: $initialState,
     dependencies: [HistoryExtension, PlainTextExtension],
