@@ -19,12 +19,8 @@ import {PlainTextExtension} from '@lexical/plain-text';
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
 import {ImageNode} from './lexical-image-node';
 import {$generateNodesFromDOM} from '@lexical/html';
-import {
-    $createMentionNode,
-    MentionNode,
-    MentionsPlugin,
-} from './lexical-mention-node';
-import {createUserId, UserDetails} from '@/types/user-details';
+import {MentionNode, MentionsPlugin} from './lexical-mention-node';
+import {UserDetails} from '@/types/user-details';
 
 export function clearText(editor: LexicalEditor) {
     editor.update(() => {
@@ -47,23 +43,7 @@ export function appendText(editor: LexicalEditor, text: string) {
 }
 
 function $initialState() {
-    const mention = $createMentionNode({
-        type: 'mention',
-        user: {
-            id: createUserId(1136),
-            accessHash: '',
-            nickname: 'Secret Comma',
-            email: null,
-            description: 'Hi',
-            interests: [],
-            avatar: null,
-            socialLink: null,
-            friendship: 'none',
-        },
-    });
-    const paragraph = $createParagraphNode();
-    paragraph.append(mention);
-    $getRoot().append(paragraph);
+    $getRoot().append($createParagraphNode());
 }
 
 export interface ContentProps {
