@@ -103,18 +103,40 @@ async function handleMessage(payload) {
             }
             switch (language) {
                 case 'en':
-                    title = `New reply from ${details.post.owner.nickname}`;
-                    body = isSimpleText(details.post.text)
-                        ? details.post.text
+                    title = details.post.owner.nickname;
+                    body = isSimpleText(details.post.rich.markdown)
+                        ? details.post.rich.markdown
                         : 'Click to view in browser';
                     break;
                 case 'ru':
-                    title = `Новый ответ от ${details.post.owner.nickname}`;
-                    body = isSimpleText(details.post.text)
-                        ? details.post.text
-                        : 'Нажми, чтобы продолжить в браузере';
+                    title = details.post.owner.nickname;
+                    body = isSimpleText(details.post.rich.markdown)
+                        ? details.post.rich.markdown
+                        : 'Нажми, чтобы посмотреть в браузере';
                     break;
             }
+        case 'mention': {
+            data = {
+                url: 'https://web.getfriend.ly/activity',
+            };
+            const avatar = details.post.owner?.avatar;
+            if (avatar) {
+                icon =
+                    'https://api.getfriend.ly/files/download/' +
+                    `${avatar.id}/` +
+                    `${avatar.accessHash}`;
+            }
+            switch (language) {
+                case 'en':
+                    title = details.post.owner.nickname;
+                    body = 'Mentioned you';
+                    break;
+                case 'ru':
+                    title = details.post.owner.nickname;
+                    body = 'Упомянул вас';
+                    break;
+            }
+        }
     }
 
     if (title !== undefined && body !== undefined) {

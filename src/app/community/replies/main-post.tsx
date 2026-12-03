@@ -45,7 +45,7 @@ import {
     type LexicalEditor,
 } from 'lexical';
 import {
-    $appendFromRichPayload,
+    $appendFromRichDetails,
     convertToRichDetails,
     convertToRichPayload,
     EmptyRichDetails,
@@ -299,16 +299,12 @@ export function MainPostCard({
             if (details.post.type !== 'plain') {
                 throw new Error('Can only edit plain posts');
             }
-            const markdown = details.post.rich.markdown;
-            const root = richPayloadParser.parse(markdown);
+            const rich = details.post.rich;
+            const root = richPayloadParser.parse(rich.markdown);
             editor().update(
                 () => {
                     $getRoot().clear();
-                    $appendFromRichPayload(
-                        $getRoot(),
-                        {markdown, entities: {}},
-                        root,
-                    );
+                    $appendFromRichDetails($getRoot(), rich, root);
                     $getRoot().selectEnd();
                 },
                 {

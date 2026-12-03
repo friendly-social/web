@@ -1,5 +1,8 @@
 import {$createImageNode, $isImageNode} from '@/components/lexical-image-node';
-import {$isMentionNode} from '@/components/lexical-mention-node';
+import {
+    $createMentionNode,
+    $isMentionNode,
+} from '@/components/lexical-mention-node';
 import {UserDetails, UserId} from '@/types/user-details';
 import {
     $createLineBreakNode,
@@ -55,36 +58,78 @@ export interface RichEntityDetailsMention {
 
 export const richPayloadParser = unified().use(remarkParse);
 
-export function $appendFromRichPayload(
+export function $appendFromRichDetails(
     node: ElementNode,
-    text: RichPayload,
+    rich: RichDetails,
     parsed: mdast.Root,
 ) {
     const paragraph = $createParagraphNode();
-    const entities = [...findImages(parsed), null];
-    for (const [i, next] of entities.entries()) {
-        const previous = entities[i - 1];
-        const startIndex = previous?.position?.end?.offset ?? 0;
-        const endIndex = next?.position?.start?.offset ?? text.markdown.length;
-        const textBefore = text.markdown.substring(startIndex, endIndex);
+    const nodes = [...findNodes(parsed, rich.entities), null];
+    for (const [i, next] of nodes.entries()) {
+        const previous = nodes[i - 1];
+        const startIndex = previous?.end ?? 0;
+        const endIndex = next?.start ?? rich.markdown.length;
+        const textBefore = rich.markdown.substring(startIndex, endIndex);
         $importText(paragraph, textBefore);
         if (next !== null) {
-            paragraph.append($createImageNode(next.url));
+            paragraph.append(next.node);
         }
     }
     node.append(paragraph);
 }
 
-function findImages(node: mdast.Parent): mdast.Image[] {
+interface InsertNode {
+    node: LexicalNode;
+    start: number;
+    end: number;
+}
+
+function findNodes(
+    node: mdast.Parent,
+    entities: Record<RichEntityId, RichEntityDetails>,
+): InsertNode[] {
     return node.children.flatMap(node => {
         if ('children' in node) {
-            return findImages(node);
+            return findNodes(node, entities);
         }
         if (node.type === 'image') {
-            return [node];
+            const start = node.position?.start?.offset;
+            const end = node.position?.end?.offset;
+            if (start === undefined || end === undefined) return [];
+            const entity = tryEntity(node.url, entities);
+            if (entity !== null) {
+                return [
+                    {
+                        node: entity,
+                        start,
+                        end,
+                    },
+                ];
+            }
+            const image = $createImageNode(node.url);
+            return [{node: image, start, end}];
         }
         return [];
     });
+}
+
+function tryEntity(
+    url: string,
+    entities: Record<RichEntityId, RichEntityDetails>,
+): LexicalNode | null {
+    const prefix = 'friendly://entity?id=';
+    if (!url.startsWith(prefix)) return null;
+    const idString = url.substring(prefix.length);
+    const idInt = parseInt(idString);
+    const id = createRichEntityId(idInt);
+    if (!(id in entities)) return null;
+    const entity = entities[id];
+    switch (entity.type) {
+        case 'mention':
+            return $createMentionNode(entity);
+        default:
+            return entity satisfies never;
+    }
 }
 
 function $importText(node: ElementNode, text: string) {

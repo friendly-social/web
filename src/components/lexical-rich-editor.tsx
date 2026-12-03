@@ -14,6 +14,8 @@ import {
     COMMAND_PRIORITY_HIGH,
     PASTE_COMMAND,
     $getSelection,
+    type LexicalNode,
+    $createLineBreakNode,
 } from 'lexical';
 import {PlainTextExtension} from '@lexical/plain-text';
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
@@ -84,6 +86,7 @@ export function Content({
             const parser = new DOMParser();
             const dom = parser.parseFromString(html, 'text/html');
             const nodes = $generateNodesFromDOM(editor, dom);
+            const transformed = transformDOM(nodes);
             const paragraph = $getRoot().getChildAtIndex(0);
             if (!paragraph || !$isParagraphNode(paragraph)) {
                 throw new Error('Should always have a single root paragraph');
@@ -91,7 +94,7 @@ export function Content({
             if (!$getSelection()) {
                 paragraph.select();
             }
-            $insertNodes(nodes);
+            $insertNodes(transformed);
         });
         return true;
     }
@@ -174,6 +177,27 @@ export function EditorRefPlugin({
     }, [editor, editorRef]);
 
     return null;
+}
+
+// Mostly just flattens paragraphs
+function transformDOM(nodes: LexicalNode[]) {
+    let first = true;
+    return nodes.flatMap(node => {
+        const transformed = transformDOMNode(node);
+        if (first) {
+            first = false;
+            return transformed;
+        } else {
+            return [$createLineBreakNode(), ...transformed];
+        }
+    });
+}
+
+function transformDOMNode(node: LexicalNode): LexicalNode[] {
+    if ($isParagraphNode(node)) {
+        return node.getChildren().flatMap(node => transformDOMNode(node));
+    }
+    return [node];
 }
 
 const appExtension = defineExtension({
