@@ -372,7 +372,7 @@ function ReplyActivityCard({
                     )}
                 />
             </span>
-            <div className="flex flex-col">
+            <div className="flex flex-col min-w-0">
                 <strong>{details.post.owner.nickname}</strong>
                 <div className="line-clamp-1 text-foreground break-words">
                     <MarkdownSpan
@@ -464,7 +464,7 @@ function IndirectRepliesActivityCard({
                     )}
                 />
             </span>
-            <div className="flex flex-col">
+            <div className="flex flex-col min-w-0">
                 <strong>{text}</strong>
                 <div className="line-clamp-1 text-foreground break-words">
                     {plainPost()?.rich?.markdown ? (
@@ -635,7 +635,7 @@ function MentionActivityCard({
                     )}
                 />
             </span>
-            <div className="flex flex-col">
+            <div className="flex flex-col min-w-0">
                 <strong>{details.post.owner.nickname}</strong>
                 <div className="line-clamp-1 text-foreground break-words">
                     <MarkdownSpan
