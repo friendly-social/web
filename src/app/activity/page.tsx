@@ -20,6 +20,7 @@ import {
     Radio,
     User,
     Reply,
+    AtSign,
 } from 'lucide-react';
 import {useTranslations} from 'use-intl';
 import {
@@ -29,6 +30,7 @@ import {
     ActivityDetailsIndirectReplies,
     ActivityId,
     CommunityPostDetailsPlain,
+    ActivityDetailsMention,
 } from '@/network/friendly-client';
 
 const MarkdownSpan = lazy(() =>
@@ -126,7 +128,16 @@ function ActivityList({activity, onFetch, hasNext}: ActivityListProps) {
                         );
                         break;
                     case 'new_request':
-                        await users.prefetchDetails(app, item.from.id);
+                        await users.prefetchDetails(app, item.from.id, {
+                            staleTime: Infinity,
+                        });
+                        break;
+                    case 'mention':
+                        await communityPosts.prefetchDetails(
+                            app,
+                            item.post.id,
+                            {staleTime: Infinity},
+                        );
                         break;
                     default:
                         item satisfies never;
@@ -279,6 +290,17 @@ function ActivityCard({id, timeGroup}: ActivityCardProps) {
                 />
             );
             break;
+        case 'mention':
+            content = (
+                <MentionActivityCard
+                    details={details}
+                    timeGroup={timeGroup}
+                    beforeClick={beforeClick}
+                />
+            );
+            break;
+        default:
+            details satisfies never;
     }
 
     return (
@@ -310,10 +332,6 @@ function ReplyActivityCard({
     const avatar = details.post.owner.avatar
         ? createFileLink(details.post.owner.avatar)
         : undefined;
-    const text = t.rich('reply', {
-        nickname: details.post.owner.nickname,
-        b: text => <strong>{text}</strong>,
-    });
 
     function navigateReplies(event: React.MouseEvent) {
         openBlankShortcut(event, {
@@ -329,7 +347,7 @@ function ReplyActivityCard({
 
     return (
         <div
-            className="flex gap-2 items-center m-4"
+            className="flex gap-2 items-center m-2"
             onClick={e => {
                 if (window.getSelection()?.isCollapsed === false) return;
                 beforeClick();
@@ -354,17 +372,18 @@ function ReplyActivityCard({
                     )}
                 />
             </span>
-            <span className="line-clamp-2 text-foreground break-words">
-                {text} "
-                <MarkdownSpan
-                    render={{
-                        rich: details.post.rich,
-                        mention: {onClick: undefined},
-                    }}
-                    singleLine
-                />
-                "
-            </span>
+            <div className="flex flex-col">
+                <strong>{details.post.owner.nickname}</strong>
+                <div className="line-clamp-2 text-foreground break-words">
+                    <MarkdownSpan
+                        render={{
+                            rich: details.post.rich,
+                            mention: {onClick: undefined},
+                        }}
+                        singleLine
+                    />
+                </div>
+            </div>
             <div className="flex-1" />
             <span
                 title={details.instant.toLocaleString()}
@@ -420,7 +439,7 @@ function IndirectRepliesActivityCard({
 
     return (
         <div
-            className="flex gap-2 items-center m-4"
+            className="flex gap-2 items-center m-2"
             onClick={e => {
                 if (window.getSelection()?.isCollapsed === false) return;
                 beforeClick();
@@ -514,7 +533,7 @@ function NewRequestActivityCard({
 
     return (
         <div
-            className="flex gap-2 items-center m-4"
+            className="flex gap-2 items-center m-2"
             onClick={e => {
                 if (window.getSelection()?.isCollapsed === false) return;
                 beforeClick();
@@ -542,6 +561,91 @@ function NewRequestActivityCard({
             <span className="line-clamp-2 text-foreground break-words">
                 {text}
             </span>
+            <div className="flex-1" />
+            <span
+                title={details.instant.toLocaleString()}
+                className={cn(
+                    'flex items-center gap-1 text-sm text-muted-foreground',
+                    'whitespace-nowrap',
+                    timeGroup !== 'older' && 'hidden sm:inline-flex',
+                )}
+            >
+                <Clock className="h-3 w-3" />
+                {formatTimeAgo(t, details.instant)}
+            </span>
+        </div>
+    );
+}
+
+export interface MentionActivityCardProps {
+    details: ActivityDetailsMention;
+    timeGroup: TimeGroup;
+    beforeClick: () => void;
+}
+
+function MentionActivityCard({
+    details,
+    timeGroup,
+    beforeClick,
+}: MentionActivityCardProps) {
+    const t = useTranslations('activity');
+
+    const navigate = useNavigate();
+    const avatar = details.post.owner.avatar
+        ? createFileLink(details.post.owner.avatar)
+        : undefined;
+
+    function navigateReplies(event: React.MouseEvent) {
+        openBlankShortcut(event, {
+            url: `/community/${details.post.id}/replies`,
+            onNavigate: url =>
+                void navigate(url, {
+                    state: {
+                        popDepth: 1,
+                    },
+                }),
+        });
+    }
+
+    return (
+        <div
+            className="flex gap-2 items-center m-2"
+            onClick={e => {
+                if (window.getSelection()?.isCollapsed === false) return;
+                beforeClick();
+                void navigateReplies(e);
+            }}
+            onAuxClick={e => {
+                beforeClick();
+                void navigateReplies(e);
+            }}
+        >
+            <span className="relative pb-2 pe-2">
+                <StyledAvatar
+                    avatarClassName="w-10 h-10"
+                    nickname={details.post.owner.nickname}
+                    src={avatar}
+                />
+                <AtSign
+                    className={cn(
+                        'absolute bottom-0 right-0',
+                        'w-6 h-6 bg-card border border-muted-foreground',
+                        'rounded-full p-1',
+                    )}
+                />
+            </span>
+            <div className="flex flex-col">
+                <strong>{details.post.owner.nickname}</strong>
+                <div className="line-clamp-2 text-foreground break-words">
+                    <MarkdownSpan
+                        render={{
+                            rich: details.post.rich,
+                            mention: {onClick: undefined},
+                        }}
+                        singleLine
+                    />
+                </div>
+            </div>
             <div className="flex-1" />
             <span
                 title={details.instant.toLocaleString()}

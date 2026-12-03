@@ -70,11 +70,19 @@ function useSelf(app: AppContext): Resource<UserDetailsResponse> {
     const query = useQuery(selfOptions(app));
     return Resource.ofUseQuery(query);
 }
+export interface PrefetchDetailsOptions {
+    staleTime: number;
+}
 
-function prefetchDetails(app: AppContext, id: UserId) {
+function prefetchDetails(
+    app: AppContext,
+    id: UserId,
+    options?: PrefetchDetailsOptions,
+) {
     return app.queryClient
         .query({
             ...userOptions(app, id),
+            staleTime: options?.staleTime,
         })
         .catch(() => {});
 }

@@ -203,7 +203,6 @@
         "empty-title": "Здесь пока пусто",
         "empty-desc": "Скоро тут будет недавняя активность",
         "load-more": "Загрузить",
-        "reply": "Ответ от <b>{nickname}</b>",
         "indirect_replies": "Новые ответы под постом",
         "deleted_post": "Удалённый пост",
         "new-request": "Новый запрос от <b>{nickname}</b>",

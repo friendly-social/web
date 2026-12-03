@@ -98,6 +98,8 @@ async function setDetails(app: AppContext, values: ActivityDetails[]) {
                     return [{...value.post}, value.commonDenominator];
                 case 'new_request':
                     return null;
+                case 'mention':
+                    return [{type: 'plain' as const, ...value.post}];
                 default:
                     value satisfies never;
                     return null;
@@ -113,6 +115,7 @@ async function setDetails(app: AppContext, values: ActivityDetails[]) {
                     return value.from;
                 case 'new_reply':
                 case 'indirect_replies':
+                case 'mention':
                     return null;
                 default:
                     value satisfies never;

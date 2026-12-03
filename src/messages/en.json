@@ -202,7 +202,6 @@
         "empty-title": "Nothing here yet",
         "empty-desc": "Recent activity will appear here",
         "load-more": "Load more",
-        "reply": "Reply from <b>{nickname}</b>:",
         "indirect_replies": "New replies under",
         "deleted_post": "Deleted post",
         "new-request": "New friend request from <b>{nickname}</b>",

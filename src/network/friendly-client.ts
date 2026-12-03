@@ -811,7 +811,8 @@ export type ActivityDetails =
     | ActivityDetailsNewReply
     | ActivityDetailsIndirectReplies
     | ActivityDetailsNewRequest
-    | ActivityDetailsUnknown;
+    | ActivityDetailsUnknown
+    | ActivityDetailsMention;
 
 export interface ActivityDetailsNewReply {
     type: 'new_reply';
@@ -837,6 +838,14 @@ export interface ActivityDetailsNewRequest {
     isRead: boolean;
     from: UserDetails;
     isMutual: boolean;
+}
+
+export interface ActivityDetailsMention {
+    type: 'mention';
+    id: ActivityId;
+    instant: string;
+    isRead: boolean;
+    post: CommunityPostDetailsPlain;
 }
 
 export interface ActivityDetailsUnknown {
