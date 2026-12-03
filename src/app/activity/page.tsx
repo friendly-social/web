@@ -374,7 +374,7 @@ function ReplyActivityCard({
             </span>
             <div className="flex flex-col">
                 <strong>{details.post.owner.nickname}</strong>
-                <div className="line-clamp-2 text-foreground break-words">
+                <div className="line-clamp-1 text-foreground break-words">
                     <MarkdownSpan
                         render={{
                             rich: details.post.rich,
@@ -464,23 +464,24 @@ function IndirectRepliesActivityCard({
                     )}
                 />
             </span>
-            <span className="line-clamp-2 text-foreground break-words">
-                {text}: "
-                {plainPost()?.rich?.markdown ? (
-                    <MarkdownSpan
-                        render={{
-                            rich: plainPost()!.rich,
-                            mention: {
-                                onClick: undefined,
-                            },
-                        }}
-                        singleLine
-                    />
-                ) : (
-                    t('deleted_post')
-                )}
-                "
-            </span>
+            <div className="flex flex-col">
+                <strong>{text}</strong>
+                <div className="line-clamp-1 text-foreground break-words">
+                    {plainPost()?.rich?.markdown ? (
+                        <MarkdownSpan
+                            render={{
+                                rich: plainPost()!.rich,
+                                mention: {
+                                    onClick: undefined,
+                                },
+                            }}
+                            singleLine
+                        />
+                    ) : (
+                        t('deleted_post')
+                    )}
+                </div>
+            </div>
             <div className="flex-1" />
             <span
                 title={details.instant.toLocaleString()}
@@ -636,7 +637,7 @@ function MentionActivityCard({
             </span>
             <div className="flex flex-col">
                 <strong>{details.post.owner.nickname}</strong>
-                <div className="line-clamp-2 text-foreground break-words">
+                <div className="line-clamp-1 text-foreground break-words">
                     <MarkdownSpan
                         render={{
                             rich: details.post.rich,
