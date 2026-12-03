@@ -63,7 +63,8 @@ export class MentionNode extends DecoratorNode<ReactNode> {
             <>
                 <span
                     className={cn(
-                        'inline bg-primary text-sm rounded-full text-white px-1 py-0.5 font-bold',
+                        'bg-primary text-sm rounded-full text-white px-1',
+                        'text-nowrap py-0.5 font-bold',
                     )}
                 >
                     @{this.$getNickname()}
@@ -88,8 +89,8 @@ export class MentionNode extends DecoratorNode<ReactNode> {
 
     $getNickname(): string {
         let nickname = this.$getDetails().user.nickname;
-        if (nickname.length > 15) {
-            nickname = nickname.substring(0, 15) + '…';
+        if (nickname.length > 20) {
+            nickname = nickname.substring(0, 20) + '…';
         }
         return nickname;
     }
@@ -201,8 +202,8 @@ class MentionTypeaheadOption extends MenuOption {
         super(user.id.toString());
 
         let nickname = user.nickname;
-        if (nickname.length > 15) {
-            nickname = nickname.substring(0, 15) + '…';
+        if (nickname.length > 20) {
+            nickname = nickname.substring(0, 20) + '…';
         }
         this.user = user;
 

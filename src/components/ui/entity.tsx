@@ -33,12 +33,13 @@ interface MentionProps {
 
 function Mention({details, onClick}: MentionProps) {
     let nickname = details.user.nickname;
-    if (nickname.length > 15) {
-        nickname = nickname.substring(0, 15) + "…";
+    if (nickname.length > 20) {
+        nickname = nickname.substring(0, 20) + "…";
     }
     return <span
         className={cn(
             "bg-primary text-sm rounded-full text-white px-1 py-0.5 font-bold",
+            "text-nowrap text-ellipsis",
             onClick ? "cursor-pointer" : "",
         )}
         onClick={onClick ? (e) => { onClick(e, details.user) } : undefined}>
