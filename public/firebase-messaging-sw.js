@@ -115,6 +115,7 @@ async function handleMessage(payload) {
                         : 'Нажми, чтобы посмотреть в браузере';
                     break;
             }
+            break;
         case 'mention': {
             data = {
                 url: 'https://web.getfriend.ly/activity',
@@ -136,6 +137,7 @@ async function handleMessage(payload) {
                     body = 'Упомянул вас';
                     break;
             }
+            break;
         }
     }
 
