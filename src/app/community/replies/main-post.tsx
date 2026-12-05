@@ -15,11 +15,20 @@ import {forceUnwrap} from '@/network/result';
 import {CommunityDetailsResponse} from '@/network/friendly-client';
 import {useMutation} from '@tanstack/react-query';
 import {MainPostMenu} from '@/app/community/replies/main-post-menu';
-import {Send, Loader2, Pen, X, Paperclip, Check, Eye} from 'lucide-react';
+import {
+    Send,
+    Loader2,
+    Pen,
+    X,
+    Paperclip,
+    Check,
+    Eye,
+    Lock,
+    Clock,
+} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import {users} from '@/services/users-service';
 import {useAppContext} from '@/app.context';
-import {Clock} from 'lucide-react';
 import {useTranslations} from 'use-intl';
 import {CommunityPostDetailsPlain} from '@/network/friendly-client';
 import {StyledAvatar} from '@/components/styled-avatar';
@@ -67,6 +76,7 @@ import {StyledDialogWrapper} from '@/components/styled-dialog-wrapper';
 import {Dialog} from 'radix-ui';
 import {Spinner} from '@/components/ui/spinner';
 import {UserDescriptor} from '@/types/user-details';
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip';
 
 const MarkdownArea = lazy(() =>
     import('@/components/ui/markdown-area').then(m => ({
@@ -719,6 +729,16 @@ function MainPostCardPlain({
                                 void navigateProfile(event, post.owner);
                             }}
                         >
+                            {post.private && (
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Lock className="inline h-[1em] w-[1em] mt-px me-1 align-text-top" />
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        {t('private-tooltip')}
+                                    </TooltipContent>
+                                </Tooltip>
+                            )}
                             {post.owner.nickname}
                         </p>
                         <span
