@@ -406,6 +406,7 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
             onSuccess: () => {
                 richEditor.clearText(editor());
                 setPreview(false);
+                setPrivate(false);
                 onPostCreated();
             },
             onError: error => {
