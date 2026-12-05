@@ -348,6 +348,7 @@ export function MainPostCard({
         showKeyboard: boolean;
         confirmed?: boolean;
     }) {
+        if (isSubmitting) return;
         if (details.replies.data.length === 1 && details.upstream.length > 0) {
             if (!props.confirmed) {
                 return void threadConfirmDialog.setPayload(props);
@@ -854,6 +855,7 @@ function useDeleteMutation({details, popDepth}: UseDeleteMutationProps) {
                         id: details.post.id,
                         accessHash: details.post.accessHash,
                         instant: details.post.instant,
+                        private: details.post.private,
                         replyPreviews: details.post.replyPreviews,
                         newUnreadId: details.post.newUnreadId,
                     },

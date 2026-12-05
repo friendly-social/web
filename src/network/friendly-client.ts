@@ -609,12 +609,16 @@ export interface FeedQueueResponse {
     entries: FeedItem[];
 }
 
+export type TokenPermission = 'write' | 'read';
+
 export interface EmailLinkRequest {
     email: string;
+    permission?: TokenPermission;
 }
 
 export interface EmailConfirmRequest {
     code: number;
+    permission?: TokenPermission;
 }
 
 export interface AuthEmailRequest {
@@ -644,6 +648,7 @@ export type CommunityPostAccessHash = string & {
 export interface CommunityPostRequest {
     replyTo?: CommunityPostReplyTo;
     rich: CommunityPostRichPayload;
+    private?: boolean;
 }
 
 export interface CommunityPostReplyTo {
@@ -778,6 +783,7 @@ export interface CommunityPostDetailsPlain {
     id: CommunityPostId;
     accessHash: CommunityPostAccessHash;
     instant: string;
+    private: boolean;
     replyPreviews: UserDetails[];
     newUnreadId: CommunityPostId | null;
     rich: RichDetails;
@@ -789,6 +795,7 @@ export interface CommunityPostDetailsDeleted {
     id: CommunityPostId;
     accessHash: CommunityPostAccessHash;
     instant: string;
+    private: boolean;
     replyPreviews: UserDetails[];
     newUnreadId: CommunityPostId | null;
 }

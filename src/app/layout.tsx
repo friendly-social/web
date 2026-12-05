@@ -13,6 +13,7 @@ import {PendingInviteProvider} from '@/app/redirect/[deeplink]/pending-invite';
 import {ImagePreviewer} from '@/components/image-previewer';
 import {AppPage} from '@/app/page';
 import {AppContext} from '@/app.context';
+import {TooltipProvider} from '@/components/ui/tooltip';
 
 export interface RootLayoutProps {
     app: AppContext;
@@ -26,17 +27,19 @@ export function RootLayout({app}: RootLayoutProps) {
                     <FriendlyStorageProvider>
                         <SessionProvider>
                             <PendingInviteProvider>
-                                <IntlProvider>
-                                    <RootContainer>
-                                        <BlockingQRProvider>
-                                            <Scaffold>
-                                                <AppPage />
-                                            </Scaffold>
-                                            <Toaster richColors />
-                                            <ImagePreviewer />
-                                        </BlockingQRProvider>
-                                    </RootContainer>
-                                </IntlProvider>
+                                <TooltipProvider>
+                                    <IntlProvider>
+                                        <RootContainer>
+                                            <BlockingQRProvider>
+                                                <Scaffold>
+                                                    <AppPage />
+                                                </Scaffold>
+                                                <Toaster richColors />
+                                                <ImagePreviewer />
+                                            </BlockingQRProvider>
+                                        </RootContainer>
+                                    </IntlProvider>
+                                </TooltipProvider>
                             </PendingInviteProvider>
                         </SessionProvider>
                     </FriendlyStorageProvider>

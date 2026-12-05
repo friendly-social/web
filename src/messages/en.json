@@ -194,7 +194,8 @@
         "empty_title": "No posts yet",
         "empty_desc": "Be the first to share something with the community!",
         "load-more": "Load more",
-        "adjuster": "Crop image"
+        "adjuster": "Crop image",
+        "private-tooltip": "This post is only visible to mentioned users"
     },
     "activity": {
         "retry": "Retry",
@@ -223,7 +224,8 @@
         "reply": "Reply",
         "show-less": "Show less",
         "show-more": "Show more",
-        "edited": "(edited)"
+        "edited": "(edited)",
+        "private-tooltip": "This post is only visible to mentioned users"
     },
     "replies": {
         "reply-placeholder": "Type your reply...",

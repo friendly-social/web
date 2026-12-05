@@ -24,6 +24,7 @@ import {
     SquarePen,
     Newspaper,
     Trash,
+    Lock,
     Eye,
     Pen,
     Paperclip,
@@ -61,6 +62,7 @@ import {
 import {useLatest} from '@/use-latest';
 import {$createImageNode} from '@/components/lexical-image-node';
 import {createCommunityPostRichPayload} from '@/network/friendly-client';
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip';
 
 const MarkdownArea = lazy(() =>
     import('@/components/ui/markdown-area').then(m => ({
@@ -230,6 +232,7 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
 
     const rich = useRichDetails();
     const [preview, setPreview] = useState(false);
+    const [isPrivate, setPrivate] = useState(false);
     const [showPreviewOption, setShowPreviewOption] = useState(false);
     const [adjuster, setAdjuster] = useState<AdjusterPayload>({type: 'close'});
     const imagePreviewer = useImagePreviewerController();
@@ -245,6 +248,9 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
 
     const textTooLong = rich.markdown.length > 10240;
     const showTextLength = rich.markdown.length > 999;
+    const showPrivate = Object.values(rich.entities).some(
+        entity => entity.type === 'mention',
+    );
 
     const avatarUrl = useMemo(
         () =>
@@ -376,6 +382,7 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
                 }
                 const result = await backend.communityPost({
                     rich: createRich.payload,
+                    private: isPrivate,
                 });
                 const details = {
                     type: 'plain' as const,
@@ -509,6 +516,31 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
                         >
                             {preview ? <Pen /> : <Eye />}
                         </Button>
+                    )}
+                    {showPrivate && (
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button
+                                    onClick={() =>
+                                        setPrivate(isPrivate => !isPrivate)
+                                    }
+                                    variant="ghost"
+                                    onMouseDown={event =>
+                                        event.preventDefault()
+                                    }
+                                    className={cn(
+                                        isPrivate
+                                            ? 'bg-accent text-accent-foreground'
+                                            : '',
+                                    )}
+                                >
+                                    <Lock />
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                {t('private-tooltip')}
+                            </TooltipContent>
+                        </Tooltip>
                     )}
                     <Button
                         onClick={attachImage}

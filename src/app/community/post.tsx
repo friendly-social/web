@@ -2,7 +2,7 @@ import {useImagePreviewerController} from '@/components/image-previewer';
 import {Button} from '@/components/ui/button';
 import {openBlankShortcut} from '@/lib/open-blank-shortcut';
 import {AvatarGroup} from '@/components/ui/avatar';
-import {MessageCircle, Clock} from 'lucide-react';
+import {MessageCircle, Clock, Lock} from 'lucide-react';
 import {useTranslations} from 'use-intl';
 import {
     CommunityPostDetailsPlain,
@@ -17,6 +17,7 @@ import {CommunityPostId} from '@/network/friendly-client';
 import {cn} from '@/lib/utils';
 import {useEffect, useRef, useState, lazy} from 'react';
 import {UserDescriptor} from '@/types/user-details';
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip';
 
 const MarkdownArea = lazy(() =>
     import('@/components/ui/markdown-area').then(m => ({
@@ -147,7 +148,7 @@ function CommunityPostCardPlain({
                 />
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                        <p
+                        <span
                             className="font-semibold text-foreground truncate cursor-pointer"
                             onClick={event => {
                                 if (
@@ -157,8 +158,18 @@ function CommunityPostCardPlain({
                                 void navigateProfile(event, post.owner);
                             }}
                         >
+                            {post.private && (
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Lock className="inline h-[1em] w-[1em] mt-px me-1 align-text-top" />
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        {t('private-tooltip')}
+                                    </TooltipContent>
+                                </Tooltip>
+                            )}
                             {post.owner.nickname}
-                        </p>
+                        </span>
                         <span
                             title={postTime.toLocaleString()}
                             className="flex items-center gap-1 text-xs text-muted-foreground whitespace-nowrap"

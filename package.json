@@ -38,6 +38,7 @@
         "axios": "^1.21.0",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
+        "cn": "^0.5.2",
         "firebase": "^13.1.0",
         "idb-keyval": "^6.3.0",
         "input-otp": "^1.5.0",
