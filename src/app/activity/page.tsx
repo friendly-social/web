@@ -21,6 +21,7 @@ import {
     User,
     Reply,
     AtSign,
+    Lock,
 } from 'lucide-react';
 import {useTranslations} from 'use-intl';
 import {
@@ -32,6 +33,7 @@ import {
     CommunityPostDetailsPlain,
     ActivityDetailsMention,
 } from '@/network/friendly-client';
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip';
 
 const MarkdownSpan = lazy(() =>
     import('@/components/ui/markdown-span').then(m => ({
@@ -641,6 +643,16 @@ function MentionActivityCard({
             </span>
             <div className="flex flex-col min-w-0">
                 <strong className="text-nowrap text-ellipsis overflow-hidden">
+                    {details.post.private && (
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Lock className="inline h-[1em] w-[1em] mt-px me-1 align-text-top" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                {t('private-tooltip')}
+                            </TooltipContent>
+                        </Tooltip>
+                    )}
                     {details.post.owner.nickname}
                 </strong>
                 <div className="line-clamp-1 text-foreground break-words">

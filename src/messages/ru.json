@@ -214,7 +214,8 @@
         "days_ago": "{count, plural, one {# день} few {# дня} many {# дней} other {# дней}} назад",
         "today": "Сегодня",
         "yesterday": "Вчера",
-        "older": "Ранее"
+        "older": "Ранее",
+        "private-tooltip": "Пост виден только упомянутым людям"
     },
     "post": {
         "deleted": "Пост был удалён автором.",

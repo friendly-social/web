@@ -213,7 +213,8 @@
         "days_ago": "{count, plural, one {1 day} other {# days}} ago",
         "today": "Today",
         "yesterday": "Yesterday",
-        "older": "Older"
+        "older": "Older",
+        "private-tooltip": "This post is only visible to mentioned users"
     },
     "post": {
         "deleted": "Post was deleted by the author.",
