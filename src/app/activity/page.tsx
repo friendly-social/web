@@ -33,7 +33,6 @@ import {
     CommunityPostDetailsPlain,
     ActivityDetailsMention,
 } from '@/network/friendly-client';
-import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip';
 
 const MarkdownSpan = lazy(() =>
     import('@/components/ui/markdown-span').then(m => ({
@@ -364,6 +363,7 @@ function ReplyActivityCard({
                 <StyledAvatar
                     avatarClassName="w-10 h-10"
                     nickname={details.post.owner.nickname}
+                    isFrozen={details.post.owner.isFrozen}
                     src={avatar}
                 />
                 <Reply
@@ -457,6 +457,7 @@ function IndirectRepliesActivityCard({
             <span className="relative pb-2 pe-2">
                 <StyledAvatar
                     avatarClassName="w-10 h-10"
+                    isFrozen={plainPost()?.owner?.isFrozen ?? false}
                     nickname={plainPost()?.owner?.nickname ?? '?'}
                     src={avatar}
                 />
@@ -554,6 +555,7 @@ function NewRequestActivityCard({
             <span className="relative pb-2 pe-2">
                 <StyledAvatar
                     avatarClassName="w-10 h-10"
+                    isFrozen={details.from.isFrozen}
                     nickname={details.from.nickname}
                     src={avatar}
                 />
@@ -630,6 +632,7 @@ function MentionActivityCard({
             <span className="relative pb-2 pe-2">
                 <StyledAvatar
                     avatarClassName="w-10 h-10"
+                    isFrozen={details.post.owner.isFrozen}
                     nickname={details.post.owner.nickname}
                     src={avatar}
                 />
@@ -644,14 +647,7 @@ function MentionActivityCard({
             <div className="flex flex-col min-w-0">
                 <strong className="text-nowrap text-ellipsis overflow-hidden">
                     {details.post.private && (
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Lock className="inline h-[1em] w-[1em] mt-px me-1 align-text-top" />
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                {t('private-tooltip')}
-                            </TooltipContent>
-                        </Tooltip>
+                        <Lock className="inline h-[1em] w-[1em] mt-px me-1 align-text-top" />
                     )}
                     {details.post.owner.nickname}
                 </strong>

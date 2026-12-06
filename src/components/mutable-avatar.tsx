@@ -163,6 +163,7 @@ export function MutableAvatarContent({
                         }
                         src={avatarUrl ?? undefined}
                         nickname={nickname}
+                        isFrozen={false}
                         fallbackContent={<Upload />}
                     />
                     <div className="size-6 absolute bottom-1 right-1 rounded-full bg-card border border-border">

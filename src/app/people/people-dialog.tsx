@@ -82,6 +82,7 @@ export function PeopleDialog({
                                                     : undefined
                                             }
                                             nickname={friend.nickname}
+                                            isFrozen={friend.isFrozen}
                                             onClick={() =>
                                                 void routeToUser(friend)
                                             }
@@ -142,6 +143,7 @@ export function PeopleDialog({
                         'rounded-none sm:rounded-tl-2xl sm:rounded-tr-2xl',
                         'bg-muted',
                     )}
+                    isFrozen={selectedCard.details.isFrozen}
                 />
 
                 <div

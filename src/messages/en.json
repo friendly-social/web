@@ -213,8 +213,7 @@
         "days_ago": "{count, plural, one {1 day} other {# days}} ago",
         "today": "Today",
         "yesterday": "Yesterday",
-        "older": "Older",
-        "private-tooltip": "This post is only visible to mentioned users"
+        "older": "Older"
     },
     "post": {
         "deleted": "Post was deleted by the author.",
@@ -226,7 +225,7 @@
         "show-less": "Show less",
         "show-more": "Show more",
         "edited": "(edited)",
-        "private-tooltip": "This post is only visible to mentioned users"
+        "private-tooltip": "Make this post visible to mentioned users"
     },
     "replies": {
         "reply-placeholder": "Type your reply...",

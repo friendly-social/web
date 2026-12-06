@@ -214,8 +214,7 @@
         "days_ago": "{count, plural, one {# день} few {# дня} many {# дней} other {# дней}} назад",
         "today": "Сегодня",
         "yesterday": "Вчера",
-        "older": "Ранее",
-        "private-tooltip": "Пост виден только упомянутым людям"
+        "older": "Ранее"
     },
     "post": {
         "deleted": "Пост был удалён автором.",
@@ -230,7 +229,7 @@
         "show-less": "Скрыть",
         "show-more": "Показать ещё",
         "edited": "(изм.)",
-        "private-tooltip": "Пост виден только упомянутым людям"
+        "private-tooltip": "Сделать пост видимым для упомянутых пользователей"
     },
     "replies": {
         "reply-placeholder": "Ваш ответ...",

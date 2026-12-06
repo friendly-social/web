@@ -43,6 +43,7 @@ export function FriendCard({friend}: {friend: UserDetails}) {
                     avatarClassName="w-16 h-16"
                     src={avatarUrl}
                     nickname={friend.nickname}
+                    isFrozen={friend.isFrozen}
                 />
                 <div className="h-2" />
                 <p className="truncate text-xs font-semibold text-foreground max-w-full">

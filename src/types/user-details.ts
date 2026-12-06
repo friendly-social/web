@@ -21,6 +21,7 @@ export interface UserDetails {
     avatar: FileDescriptor | null;
     socialLink: string | null;
     friendship: Friendship;
+    isFrozen: boolean;
 }
 
 export type Friendship =

@@ -537,6 +537,7 @@ function InputField({
                 avatarClassName="mt-1 w-8 h-8"
                 src={selfAvatar}
                 nickname={self.data?.user?.nickname ?? ''}
+                isFrozen={self.data?.user?.isFrozen ?? false}
             />
             <div className="flex-1 min-w-0 flex flex-col">
                 {preview && (
@@ -716,6 +717,7 @@ function MainPostCardPlain({
                     onClick={event => void navigateProfile(event, post.owner)}
                     src={avatarUrl}
                     nickname={post.owner.nickname}
+                    isFrozen={post.owner.isFrozen}
                 />
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">

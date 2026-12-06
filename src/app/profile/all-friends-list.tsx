@@ -76,6 +76,7 @@ function FriendListItem({id, friend, onClick}: FriendListItemProps) {
                 avatarClassName="w-12 h-12"
                 src={avatarUrl}
                 nickname={friend.nickname}
+                isFrozen={friend.isFrozen}
             />
             <p className="text-sm font-semibold text-foreground">
                 {friend?.nickname}

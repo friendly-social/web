@@ -454,6 +454,7 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
         <div className="w-full flex gap-3">
             <StyledAvatar
                 avatarClassName="w-10 h-10"
+                isFrozen={userQuery?.data?.user?.isFrozen ?? false}
                 src={avatarUrl}
                 nickname={userQuery?.data?.user?.nickname ?? ''}
             />

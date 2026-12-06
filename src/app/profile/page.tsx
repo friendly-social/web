@@ -86,6 +86,7 @@ function ProfileHeader({logOut}: {logOut: () => void}) {
                     }}
                     src={avatarUrl}
                     nickname={userDetails?.nickname}
+                    isFrozen={userDetails?.isFrozen ?? false}
                 />
             </div>
 

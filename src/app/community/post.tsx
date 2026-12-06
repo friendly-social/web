@@ -145,6 +145,7 @@ function CommunityPostCardPlain({
                     onClick={event => void navigateProfile(event, post.owner)}
                     src={avatarUrl}
                     nickname={post.owner.nickname}
+                    isFrozen={post.owner.isFrozen}
                 />
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
@@ -227,6 +228,7 @@ function CommunityPostCardPlain({
                                             : undefined
                                     }
                                     nickname={user.nickname}
+                                    isFrozen={user.isFrozen}
                                 />
                             ))}
                         </AvatarGroup>

@@ -60,6 +60,7 @@ function ProfileHeader({
                     avatarClassName="w-20 h-20 sm:w-24 sm:h-24 ring-2 ring-background shadow-sm"
                     src={avatarUrl}
                     nickname={userDetails?.nickname}
+                    isFrozen={userDetails?.isFrozen ?? false}
                     onImageClick={e => {
                         e.stopPropagation();
                         void imagePreviewer.setPayload({

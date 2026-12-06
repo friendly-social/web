@@ -215,6 +215,7 @@ class MentionTypeaheadOption extends MenuOption {
                     fallbackClassName="text-xs"
                     src={src}
                     nickname={user.nickname}
+                    isFrozen={user.isFrozen}
                 />
                 <span>{nickname}</span>
             </div>
