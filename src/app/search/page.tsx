@@ -2,8 +2,8 @@ import {Button} from '@/components/ui/button';
 import {useTranslations} from 'use-intl';
 import {Construction} from 'lucide-react';
 
-export function ChatPage() {
-    const t = useTranslations('chat');
+export function SearchPage() {
+    const t = useTranslations('search');
 
     return (
         <div className="h-full w-full gap-2 flex flex-col items-center justify-center text-center">

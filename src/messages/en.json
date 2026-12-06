@@ -256,15 +256,15 @@
         "adjuster": "Crop image",
         "copy-markdown": "Copy markdown"
     },
-    "chat": {
+    "search": {
         "title": "Work in progress...",
-        "subtitle": "This feature is planned for Q4 of 2026. First versions are planned to come this winter. You can help us via contributions!",
+        "subtitle": "This feature is planned for Q1 of 2027. First versions are planned to come this winter. You can help us via contributions!",
         "goback": "Go home",
         "more": "Learn more"
     },
     "menu": {
         "profile": "Profile",
-        "chat": "Chat",
+        "search": "Search",
         "community": "Community",
         "people": "People",
         "activity": "Activity"

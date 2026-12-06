@@ -12,7 +12,6 @@ import SignInPage from '@/app/sign-in/page';
 import SignUpPage from '@/app/sign-up/page';
 import {CommunityPage} from '@/app/community/page';
 import {RepliesPage} from '@/app/community/replies/page';
-import {ChatPage} from '@/app/chat/page';
 import Bypass from '@/app/blocking-qr/bypass/page';
 import UserPage from '@/app/user/[id]/page';
 import DeeplinkPage from '@/app/redirect/[deeplink]/page';
@@ -24,6 +23,7 @@ import PeoplePage from '@/app/people/page';
 import RouteErrorScreen from '@/route-errorscreen';
 import IntlProvider from '@/components/intl-provider';
 import {AppContext} from '@/app.context';
+import {SearchPage} from './app/search/page';
 
 // Dynamic initialization for the app context.
 //
@@ -101,8 +101,8 @@ const router = createBrowserRouter([
                         Component: RepliesPage,
                     },
                     {
-                        path: 'chat',
-                        Component: ChatPage,
+                        path: 'search',
+                        Component: SearchPage,
                     },
                     {
                         path: 'people',

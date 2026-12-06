@@ -1,7 +1,7 @@
 import {Button} from '@/components/ui/button';
 import {useAppContext} from '@/app.context';
 import {activity} from '@/services/activity-service';
-import {User, Newspaper, MessageCircle, BookUser, Inbox} from 'lucide-react';
+import {User, Newspaper, BookUser, Inbox, Search} from 'lucide-react';
 import {useTranslations} from 'use-intl';
 import {cn} from '@/lib/utils';
 import {Link, useLocation} from 'react-router';
@@ -26,7 +26,7 @@ export function MenuRail() {
                 unread={hasActivityUnread}
                 atPathAction={activityReadAll}
             />
-            <MenuRailItem path="/chat" title="chat" icon={<MessageCircle />} />
+            <MenuRailItem path="/search" title="search" icon={<Search />} />
             <MenuRailItem path="/profile" title="profile" icon={<User />} />
         </div>
     );
@@ -95,9 +95,9 @@ export function MenuBar() {
                 atPathAction={activityReadAll}
             />
             <MenuBarItem
-                path="/chat"
-                title="chat"
-                icon={<MessageCircle className="size-icon m-2" />}
+                path="/search"
+                title="search"
+                icon={<Search className="size-icon m-2" />}
             />
             <MenuBarItem
                 path="/profile"
