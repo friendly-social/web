@@ -292,5 +292,8 @@
     },
     "markdown": {
         "image": "Image"
+    },
+    "avatar": {
+        "snowflake": "User was offline for more than a month"
     }
 }

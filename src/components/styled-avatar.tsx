@@ -3,6 +3,8 @@ import {cn} from '@/lib/utils';
 import {getAvatarFallbackForNickname} from '@/lib/utils';
 import {Snowflake} from 'lucide-react';
 import React from 'react';
+import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip';
+import {useTranslations} from 'use-intl';
 
 interface StyledAvatarProps {
     avatarClassName: string;
@@ -28,6 +30,7 @@ export function StyledAvatar({
     isFrozen,
 }: StyledAvatarProps) {
     const fallbackFromNickname = getAvatarFallbackForNickname(nickname);
+    const t = useTranslations('avatar');
 
     return (
         <Avatar
@@ -39,7 +42,12 @@ export function StyledAvatar({
             onClick={onClick}
         >
             {isFrozen ? (
-                <Snowflake className="w-full h-full p-[20%]" />
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Snowflake className="w-full h-full p-[20%]" />
+                    </TooltipTrigger>
+                    <TooltipContent>{t('snowflake')}</TooltipContent>
+                </Tooltip>
             ) : (
                 <>
                     <AvatarImage
