@@ -119,7 +119,7 @@ export class FriendlyClientImpl implements FriendlyClient {
             },
             transformRequest: (data, headers): unknown => {
                 if (data === undefined) return;
-                if (headers['content-type'] !== 'application/cbor') {
+                if (headers['Content-Type'] !== 'application/cbor') {
                     return data;
                 }
                 return cbor.encode(data);
