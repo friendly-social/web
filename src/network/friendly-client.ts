@@ -1,4 +1,4 @@
-import {UserDetails} from '@/types/user-details';
+import {UserDescriptor, UserDetails, UserId} from '@/types/user-details';
 import {FileDescriptor} from '@/types/file-descriptor';
 import {BackendLocale} from './backend-locale';
 import axios, {AxiosInstance} from 'axios';
@@ -73,6 +73,9 @@ export interface FriendlyClient {
     communityList(
         request: CommunityListRequest,
     ): Promise<Result<CommunityListResponse, NetworkError>>;
+    communityFrom(
+        request: CommunityFromRequest,
+    ): Promise<Result<CommunityFromResponse, NetworkError>>;
     communityDetails2(
         request: CommunityDetailsRequest,
     ): Promise<Result<CommunityDetailsResponse, NetworkError>>;
@@ -426,6 +429,23 @@ export class FriendlyClientImpl implements FriendlyClient {
         );
     }
 
+    communityFrom({
+        cursorId,
+        user,
+    }: CommunityFromRequest): Promise<
+        Result<CommunityFromResponse, NetworkError>
+    > {
+        return this.safeRequest(
+            this.client
+                .get<CommunityFromResponse>(
+                    cursorId
+                        ? `/community/from/${user.id}/${user.accessHash}/${cursorId}`
+                        : `/community/from/${user.id}/${user.accessHash}`,
+                )
+                .then(r => r.data),
+        );
+    }
+
     communityDetails2({
         id,
         accessHash,
@@ -549,7 +569,7 @@ export interface GenerateAccountRequest {
 
 export interface GenerateAccountResponse {
     token: string;
-    id: number;
+    id: UserId;
     accessHash: string;
 }
 
@@ -646,7 +666,7 @@ export interface AuthLoginRequest {
 
 export interface AuthLoginResponse {
     token: string;
-    id: number;
+    id: UserId;
     accessHash: string;
 }
 
@@ -720,6 +740,16 @@ export interface CommunityListRequest {
 }
 
 export interface CommunityListResponse {
+    data: CommunityPostDetailsPlain[];
+    nextId: string | null;
+}
+
+export interface CommunityFromRequest {
+    user: UserDescriptor;
+    cursorId: string | null;
+}
+
+export interface CommunityFromResponse {
     data: CommunityPostDetailsPlain[];
     nextId: string | null;
 }

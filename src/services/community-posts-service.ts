@@ -15,6 +15,7 @@ import {
 import {useState, useEffect} from 'react';
 import {CommunityPostId} from '@/network/friendly-client';
 import {CommunityPostDetails} from '@/network/friendly-client';
+import {UserDescriptor} from '@/types/user-details';
 
 function postOptions(id: CommunityPostId) {
     return queryOptions<CommunityPostDetails>({
@@ -263,6 +264,83 @@ async function prefetchList(
         .catch(() => {});
 }
 
+async function fromQueryFn(
+    app: AppContext,
+    user: UserDescriptor,
+    pageParam: string | null,
+) {
+    const result = forceUnwrap(
+        await app.backend.communityFrom({
+            user,
+            cursorId: pageParam,
+        }),
+    );
+    await setPosts(
+        app,
+        result.data.map(post => ({
+            type: 'plain',
+            ...post,
+        })),
+    );
+    return result;
+}
+
+function fromOptions(app: AppContext, user: UserDescriptor) {
+    return infiniteQueryOptions({
+        queryKey: ['communityFrom'],
+        queryFn: ({pageParam}) => fromQueryFn(app, user, pageParam),
+        initialPageParam: null as string | null,
+        getNextPageParam: lastPage => lastPage.nextId,
+    });
+}
+
+interface UseFromOptions {
+    app: AppContext;
+    user: UserDescriptor;
+}
+
+function useFrom({app, user}: UseFromOptions) {
+    const [enabled, setEnabled] = useState(false);
+    const query = useInfiniteQuery({
+        ...fromOptions(app, user),
+        enabled,
+    });
+
+    useEffect(() => {
+        const key = fromOptions(app, user).queryKey;
+        const data = app.queryClient.getQueryData(key);
+        if (!data) {
+            setEnabled(true);
+            return;
+        }
+        const firstId = data.pages[0].data[0]?.id;
+        if (!firstId) {
+            setEnabled(true);
+            return;
+        }
+        let cancelled = false;
+        void (async () => {
+            const firstPage = await app.queryClient.query({
+                queryKey: [...key, 'refetch'],
+                queryFn: () => fromQueryFn(app, user, null),
+            });
+            if (cancelled) return;
+            if (firstId !== firstPage.data[0]?.id) {
+                app.queryClient.setQueryData(key, {
+                    pages: [firstPage],
+                    pageParams: [undefined],
+                });
+            }
+            setEnabled(true);
+        })();
+        return () => {
+            cancelled = true;
+        };
+    }, [app]);
+
+    return query;
+}
+
 export const communityPosts = {
     listOptions,
     repliesOptions,
@@ -276,4 +354,5 @@ export const communityPosts = {
     prefetchDetails,
     prefetchList,
     useViewMutation,
+    useFrom,
 };

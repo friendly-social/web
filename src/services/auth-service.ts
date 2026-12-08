@@ -3,6 +3,7 @@ import {FriendlyClientImpl} from '@/network/friendly-client';
 import {forceUnwrap} from '@/network/result';
 import {AppContext} from '@/app.context';
 import * as idb from 'idb-keyval';
+import {createUserId} from '@/types/user-details';
 
 export interface Context {
     authorization?: Authorization;
@@ -48,7 +49,7 @@ async function migration() {
             const id = Number(localStorage.getItem('userId'));
             const authorization: Authorization = {
                 token: localStorage.getItem('token')!,
-                id,
+                id: createUserId(id),
                 accessHash: details.user.accessHash,
             };
             await idb.set('auth', authorization);

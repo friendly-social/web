@@ -256,22 +256,24 @@ function UserPageGuarded({userId}: UserPageGuardedProps) {
     }
 
     return (
-        <div className="mx-auto md:p-8 md:pt-0 max-w-5xl">
-            <a
-                className={cn(
-                    'block p-2 w-full md:bg-card',
-                    'md:bg-transparent',
-                    'text-muted-foreground',
-                )}
-                onClick={() => history.back()}
-            >
-                <span className="flex items-center cursor-pointer hover:underline">
-                    <ChevronLeft className="inline" />
-                    {t('go-back')}
-                </span>
-            </a>
-            <div className="md:bg-card md:rounded-xl md:border md:border-border overflow-hidden transition-colors">
-                {content}
+        <div className="md:p-8 md:pt-0">
+            <div className="mx-auto max-w-2xl">
+                <a
+                    className={cn(
+                        'block p-2 w-full md:bg-card',
+                        'md:bg-transparent',
+                        'text-muted-foreground',
+                    )}
+                    onClick={() => history.back()}
+                >
+                    <span className="flex items-center cursor-pointer hover:underline">
+                        <ChevronLeft className="inline" />
+                        {t('go-back')}
+                    </span>
+                </a>
+                <div className="md:bg-card md:rounded-xl md:border md:border-border overflow-hidden transition-colors">
+                    {content}
+                </div>
             </div>
         </div>
     );

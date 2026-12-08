@@ -27,6 +27,8 @@ import {
     GenerateFriendInvitationTokenResponse,
     FriendsAddDetailsRequest,
     CommunityPostDetailsPlain,
+    CommunityFromResponse,
+    CommunityFromRequest,
 } from '@/network/friendly-client';
 import {NetworkError} from '@/network/errors';
 import {err, ok, Result} from '@/network/result';
@@ -187,6 +189,12 @@ export class BackendService {
         request: CommunityListRequest,
     ): Promise<Result<CommunityListResponse, NetworkError>> {
         return this.client.communityList(request);
+    }
+
+    async communityFrom(
+        request: CommunityFromRequest,
+    ): Promise<Result<CommunityFromResponse, NetworkError>> {
+        return this.client.communityFrom(request);
     }
 
     async communityDetails2(

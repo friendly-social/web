@@ -102,10 +102,7 @@ function List({items}: ListProps) {
     const paddingRight = virtualizer.getTotalSize() - end;
 
     return (
-        <div
-            ref={parentRef}
-            className="w-full pb-4 overflow-x-auto scrollbar-none"
-        >
+        <div ref={parentRef} className="w-full overflow-x-auto scrollbar-none">
             <div
                 ref={parentRef}
                 className="flex flex-row"

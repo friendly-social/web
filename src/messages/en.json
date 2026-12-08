@@ -26,6 +26,7 @@
         "error-connection": "Can't get to our servers :("
     },
     "profile": {
+        "community": "Community",
         "edit_profile": "Edit",
         "go-back": "Go back",
         "log_out": "Log out",

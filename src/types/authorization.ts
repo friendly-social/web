@@ -1,5 +1,7 @@
+import {UserId} from './user-details';
+
 export interface Authorization {
-    id: number;
+    id: UserId;
     accessHash: string;
     token: string;
 }
