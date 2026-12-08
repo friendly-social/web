@@ -6,6 +6,7 @@ import {NetworkError} from '@/network/errors';
 import {backendConfig} from './backend-config';
 import {err, ok, Result} from './result';
 import {RichDetails, RichPayload} from './rich-text';
+import * as cbor from 'cbor2';
 
 export const LATEST_COMPATIBLE = 2;
 
@@ -105,15 +106,26 @@ export interface FriendlyClient {
 export class FriendlyClientImpl implements FriendlyClient {
     private client: AxiosInstance;
     private baseUrl: string;
-    private authToken: string | null = null;
 
     constructor(baseUrl: string = backendConfig.prod) {
         this.baseUrl = baseUrl;
         this.client = axios.create({
             baseURL: this.baseUrl,
+            responseType: 'arraybuffer',
             headers: {
-                'Content-Type': 'application/json',
+                'Content-Type': 'application/cbor',
+                Accept: 'application/cbor',
                 'X-Compatible': LATEST_COMPATIBLE,
+            },
+            transformRequest: (data): unknown => {
+                if (data === undefined) return;
+                return cbor.encode(data);
+            },
+            transformResponse: (bytes, headers): unknown => {
+                if (headers['content-type'] !== 'application/cbor') {
+                    return bytes;
+                }
+                return cbor.decode(new Uint8Array(bytes));
             },
         });
     }
@@ -154,7 +166,6 @@ export class FriendlyClientImpl implements FriendlyClient {
     }
 
     setAuthToken(token: string | null, userId: string | null) {
-        this.authToken = token;
         if (token) {
             this.client.defaults.headers.common['X-User-Id'] = userId;
             this.client.defaults.headers.common['X-Token'] = token;
