@@ -109,7 +109,7 @@ function ProfileHeader({logOut}: {logOut: () => void}) {
 
             <div className="flex flex-row sm:flex-col items-center sm:items-start gap-4">
                 <StyledAvatar
-                    avatarClassName="w-20 h-20 sm:w-24 sm:h-24 ring-2 ring-background shadow-sm"
+                    avatarClassName="w-20 h-20 ring-2 ring-background shadow-sm"
                     onImageClick={e => {
                         e.stopPropagation();
                         void imagePreviewer.setPayload({
@@ -129,7 +129,7 @@ function ProfileHeader({logOut}: {logOut: () => void}) {
                     'sm:items-start sm:min-w-0',
                 )}
             >
-                <p className="font-bold text-xl sm:text-2xl text-foreground truncate md:w-full max-w-full">
+                <p className="font-bold text-xl text-foreground truncate md:w-full max-w-full">
                     {userDetails?.nickname}
                 </p>
                 <ProfileDescription
@@ -236,28 +236,32 @@ export function ProfilePage() {
 
     if (pending) {
         content = (
-            <div
-                className={cn(
-                    'md:bg-card md:rounded-xl md:border md:border-border',
-                    'transition-colors max-w-2xl md:m-8 md:mt-4',
-                )}
-            >
-                <div className="flex h-[50vh] w-full items-center justify-center">
-                    <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
+            <div className="md:m-8 md:mt-4">
+                <div
+                    className={cn(
+                        'md:bg-card md:rounded-xl md:border md:border-border',
+                        'transition-colors max-w-2xl mx-auto',
+                    )}
+                >
+                    <div className="flex h-[50vh] w-full items-center justify-center">
+                        <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
+                    </div>
                 </div>
             </div>
         );
     } else if (error) {
         content = (
-            <div
-                className={cn(
-                    'md:bg-card md:rounded-xl md:border md:border-border',
-                    'transition-colors max-w-2xl md:m-8 md:mt-4',
-                )}
-            >
-                <div className="flex flex-col h-[50vh] gap-4 w-full items-center justify-center">
-                    <Activity className="h-10 w-10 animate-pulse text-foreground/80" />
-                    <p>{t('unknown_error')}</p>
+            <div className="md:m-8 md:mt-4">
+                <div
+                    className={cn(
+                        'md:bg-card md:rounded-xl md:border md:border-border',
+                        'transition-colors max-w-2xl mx-auto',
+                    )}
+                >
+                    <div className="flex flex-col h-[50vh] gap-4 w-full items-center justify-center">
+                        <Activity className="h-10 w-10 animate-pulse text-foreground/80" />
+                        <p>{t('unknown_error')}</p>
+                    </div>
                 </div>
             </div>
         );
