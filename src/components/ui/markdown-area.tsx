@@ -30,7 +30,7 @@ const linkClass = cn(
 
 const sanitizeSchema = {
     ...defaultSchema,
-    tagNames: [...defaultSchema.tagNames || [], 'audio'],
+    tagNames: [...defaultSchema.tagNames || [], 'audio', 'video'],
     protocols: {
         ...defaultSchema.protocols,
         src: ['http', 'https', 'friendly'],
@@ -38,6 +38,7 @@ const sanitizeSchema = {
     attributes: {
         ...defaultSchema.attributes,
         audio: ['src'],
+        video: ['src'],
     },
 }
 
@@ -138,6 +139,9 @@ function MarkdownAreaComponent(
                     ),
                     audio: ({className, node: _, ...props}) => (
                         <audio className={cn("max-w-full", className)} controls {...props} />
+                    ),
+                    video: ({className, node: _, ...props}) => (
+                        <video className={cn("max-w-full rounded-lg", className)} controls {...props} />
                     ),
                     code: ({children, className, node: _, ...rest}) => {
                         const match = /language-(\w+)/.exec(className || '')
