@@ -326,7 +326,7 @@ function BackChevron({className}: BackChevronProps) {
     return (
         <a
             className={cn(
-                'block p-2 w-full md:bg-card',
+                'block py-2 w-full md:bg-card',
                 'md:bg-transparent',
                 'text-muted-foreground',
                 className,
@@ -512,7 +512,7 @@ function ProfilePageLoaded({
             <>
                 <div className="px-4 sm:px-8">
                     <div className="max-w-2xl mx-auto">
-                        <BackChevron className="px-0" />
+                        <BackChevron />
                         <div
                             className={cn(
                                 'flex flex-col gap-4',
