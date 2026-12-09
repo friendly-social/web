@@ -596,7 +596,7 @@ export function useListVirtualizer({
             return null;
         }
         return JSON.parse(
-            sessionStorage.getItem('profile.scroll') ?? 'null',
+            sessionStorage.getItem(`user.${id}.scroll`) ?? 'null',
         ) as ScrollState;
     }, [navigationType]);
 
