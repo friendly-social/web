@@ -256,13 +256,13 @@ function UserPageGuarded({userId}: UserPageGuardedProps) {
 
     if (pending) {
         content = (
-            <div className="md:p-8 md:pt-0 ">
+            <div className="px-4 sm:px-8">
                 <div className="mx-auto max-w-2xl">
                     <BackChevron />
                     <div
                         className={cn(
                             'md:bg-card md:rounded-xl md:border md:border-border',
-                            'overflow-hidden transition-colors mx-auto max-w-2xl',
+                            'overflow-hidden transition-colors',
                             'flex h-[50vh] items-center justify-center',
                         )}
                     >
@@ -277,7 +277,7 @@ function UserPageGuarded({userId}: UserPageGuardedProps) {
         );
     } else if (error) {
         content = (
-            <div className="md:p-8 md:pt-0 ">
+            <div className="px-4 sm:px-8">
                 <div className="mx-auto max-w-2xl">
                     <BackChevron />
                     <div
@@ -317,7 +317,11 @@ function UserPageGuarded({userId}: UserPageGuardedProps) {
     return content;
 }
 
-function BackChevron() {
+interface BackChevronProps {
+    className?: string;
+}
+
+function BackChevron({className}: BackChevronProps) {
     const t = useTranslations('profile');
     return (
         <a
@@ -325,6 +329,7 @@ function BackChevron() {
                 'block p-2 w-full md:bg-card',
                 'md:bg-transparent',
                 'text-muted-foreground',
+                className,
             )}
             onClick={() => history.back()}
         >
@@ -504,40 +509,48 @@ function ProfilePageLoaded({
     items.push({
         key: 'header',
         Component: (
-            <div className="px-4 pt-4 sm:px-8 sm:pt-8 md:px-8 md:pt-0">
-                <div
-                    className={cn(
-                        'flex flex-col md:pb-12 md:p-8 gap-4',
-                        'transition-colors',
-                        'md:bg-card md:rounded-xl md:border md:border-border',
-                        'md:max-w-2xl mx-auto',
-                    )}
-                >
-                    <ProfileHeader
-                        userDetails={user.data!.user}
-                        onRequest={onRequest}
-                        onDecline={onDecline}
-                    />
-                    <InterestsBlock interests={user.data!.user.interests} />
-                    {user.data!.commonFriends!.length > 0 && (
-                        <FriendsBlock
-                            friends={user.data!.commonFriends!}
-                            id={user.data!.user.id}
-                        />
-                    )}
-                    {showPosts && (
-                        <span
+            <>
+                <div className="px-4 sm:px-8">
+                    <div className="max-w-2xl mx-auto">
+                        <BackChevron className="px-0" />
+                        <div
                             className={cn(
-                                'flex-1 text-sm font-semibold',
-                                'uppercase text-foreground',
-                                'md:hidden',
+                                'flex flex-col gap-4',
+                                'pt-8 md:px-8 md:pb-12',
+                                'transition-colors',
+                                'md:bg-card md:rounded-xl md:border',
+                                'md:border-border',
                             )}
                         >
-                            {t('community')}
-                        </span>
-                    )}
+                            <ProfileHeader
+                                userDetails={user.data!.user}
+                                onRequest={onRequest}
+                                onDecline={onDecline}
+                            />
+                            <InterestsBlock
+                                interests={user.data!.user.interests}
+                            />
+                            {user.data!.commonFriends!.length > 0 && (
+                                <FriendsBlock
+                                    friends={user.data!.commonFriends!}
+                                    id={user.data!.user.id}
+                                />
+                            )}
+                            {showPosts && (
+                                <span
+                                    className={cn(
+                                        'flex-1 text-sm font-semibold',
+                                        'uppercase text-foreground',
+                                        'md:hidden',
+                                    )}
+                                >
+                                    {t('community')}
+                                </span>
+                            )}
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </>
         ),
     });
 
@@ -644,7 +657,7 @@ function List({virtualizer, parentRef, items}: ListProps) {
             className="w-full h-full overflow-y-auto scrollbar-none"
         >
             <div
-                className="my-4"
+                className="mb-4"
                 style={{
                     width: '100%',
                     height: `${virtualizer.getTotalSize()}px`,
