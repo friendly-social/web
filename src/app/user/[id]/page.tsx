@@ -4,7 +4,12 @@ import {useAppRouter} from '@/components/app-router-provider';
 import {useBackend} from '@/backend.context';
 import * as authService from '@/services/auth-service';
 import {useAppContext} from '@/app.context';
-import {useQueryClient} from '@tanstack/react-query';
+import {
+    InfiniteData,
+    UseInfiniteQueryResult,
+    useQueryClient,
+    UseQueryResult,
+} from '@tanstack/react-query';
 import {FriendsBlock} from './friends-block';
 import {forceUnwrap} from '@/network/result';
 import {cn} from '@/lib/utils';
@@ -18,10 +23,24 @@ import {
     Ellipsis,
 } from 'lucide-react';
 import {useTranslations} from 'use-intl';
-import {useMemo, useLayoutEffect, useEffect} from 'react';
-import {UserDetails} from '@/types/user-details';
+import {
+    useMemo,
+    useLayoutEffect,
+    useEffect,
+    ReactElement,
+    useRef,
+    useState,
+    RefObject,
+} from 'react';
+import {UserDetails, UserId} from '@/types/user-details';
 import {Badge} from '@/components/ui/badge';
-import {useNavigate, useParams, useLocation} from 'react-router';
+import {
+    useNavigate,
+    useParams,
+    useLocation,
+    useNavigationType,
+    NavigationType,
+} from 'react-router';
 import {useFriendlyStorage} from '@/components/friendly-storage-provider';
 import {ProfileDescription} from '@/components/profile-description';
 import {Button} from '@/components/ui/button';
@@ -34,6 +53,17 @@ import {
 } from '@/components/ui/dropdown-menu';
 import {ConfirmationDialog} from '@/components/confirmation-dialog';
 import {StyledAvatar} from '@/components/styled-avatar';
+import {
+    CommunityFromResponse,
+    UserDetailsResponse,
+} from '@/network/friendly-client';
+import {createPostsBlock} from './posts-block';
+import {
+    useVirtualizer,
+    VirtualItem,
+    Virtualizer,
+} from '@tanstack/react-virtual';
+import {communityPosts} from '@/services/community-posts-service';
 
 interface ProfileHeaderProps {
     userDetails: UserDetails;
@@ -219,63 +249,90 @@ function UserPageGuarded({userId}: UserPageGuardedProps) {
         },
     });
 
+    const pending = userQuery.isPending || isDeclinePending || isRequestPending;
+    const error = userQuery.data === undefined;
+
     let content;
 
-    if (userQuery.isPending || isDeclinePending || isRequestPending) {
+    if (pending) {
         content = (
-            <div className="flex h-[50vh] w-full items-center justify-center">
-                <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
+            <div className="md:p-8 md:pt-0 ">
+                <div className="mx-auto max-w-2xl">
+                    <BackChevron />
+                    <div
+                        className={cn(
+                            'md:bg-card md:rounded-xl md:border md:border-border',
+                            'overflow-hidden transition-colors mx-auto max-w-2xl',
+                            'flex h-[50vh] items-center justify-center',
+                        )}
+                    >
+                        <Loader2
+                            className={cn(
+                                'h-10 w-10 animate-spin text-muted-foreground',
+                            )}
+                        />
+                    </div>
+                </div>
             </div>
         );
-    } else if (userQuery.isError) {
+    } else if (error) {
         content = (
-            <div className="flex flex-col h-[50vh] gap-4 w-full items-center justify-center">
-                <Activity className="h-10 w-10 animate-pulse text-foreground/80" />
-                <p>{userQuery.error?.message ?? t('unknown_error')}</p>
+            <div className="md:p-8 md:pt-0 ">
+                <div className="mx-auto max-w-2xl">
+                    <BackChevron />
+                    <div
+                        className={cn(
+                            'md:bg-card md:rounded-xl md:border md:border-border',
+                            'overflow-hidden transition-colors mx-auto max-w-2xl',
+                            'flex flex-col h-[50vh] items-center justify-center',
+                        )}
+                    >
+                        <Activity
+                            className={cn(
+                                'h-10 w-10 animate-pulse text-foreground/80',
+                            )}
+                        />
+                        <p>{userQuery.error?.message ?? t('unknown_error')}</p>
+                    </div>
+                </div>
             </div>
         );
     } else {
-        content = (
-            <div className="flex flex-col gap-2 pb-12 p-4 sm:p-8 gap-4 w-full">
-                <ProfileHeader
-                    userDetails={userQuery.data.user}
-                    onDecline={declineFriend}
-                    onRequest={requestFriend}
+        content =
+            userQuery.data?.user?.friendship === 'friends' ? (
+                <LoadPostsIfFriends
+                    user={userQuery}
+                    onRequest={() => requestFriend()}
+                    onDecline={() => declineFriend()}
                 />
-                <InterestsBlock interests={userQuery.data.user.interests} />
-                {userQuery.data.commonFriends!.length > 0 && (
-                    <>
-                        <FriendsBlock
-                            friends={userQuery.data.commonFriends!}
-                            id={userId}
-                        />
-                    </>
-                )}
-            </div>
-        );
+            ) : (
+                <ProfilePageLoaded
+                    user={userQuery}
+                    onRequest={() => requestFriend()}
+                    onDecline={() => declineFriend()}
+                />
+            );
     }
 
+    return content;
+}
+
+function BackChevron() {
+    const t = useTranslations('profile');
     return (
-        <div className="md:p-8 md:pt-0">
-            <div className="mx-auto max-w-2xl">
-                <a
-                    className={cn(
-                        'block p-2 w-full md:bg-card',
-                        'md:bg-transparent',
-                        'text-muted-foreground',
-                    )}
-                    onClick={() => history.back()}
-                >
-                    <span className="flex items-center cursor-pointer hover:underline">
-                        <ChevronLeft className="inline" />
-                        {t('go-back')}
-                    </span>
-                </a>
-                <div className="md:bg-card md:rounded-xl md:border md:border-border overflow-hidden transition-colors">
-                    {content}
-                </div>
-            </div>
-        </div>
+        <a
+            className={cn(
+                'block p-2 w-full md:bg-card',
+                'md:bg-transparent',
+                'text-muted-foreground',
+            )}
+            onClick={() => history.back()}
+        >
+            <span className="flex items-center cursor-pointer hover:underline">
+                <ChevronLeft className="inline" />
+                {t('go-back')}
+            </span>
+        </a>
     );
 }
 
@@ -327,41 +384,6 @@ function ActionButton({userDetails, onRequest}: ActionButtonProps) {
             </Button>
         );
     }
-}
-
-type RemoveFriendDialogState = {removeFriendDialog?: true} | null;
-
-export interface RemoveFriendDialogController {
-    open: boolean;
-    setOpen: (open: boolean) => Promise<void>;
-}
-
-export function useRemoveFriendDialogController(): RemoveFriendDialogController {
-    const router = useAppRouter();
-    const location = useLocation();
-    const navigate = useNavigate();
-
-    const open = !!(location.state as RemoveFriendDialogState)
-        ?.removeFriendDialog;
-
-    function setOpen(value: boolean) {
-        const location = router.location();
-        if (value) {
-            return navigate(location, {
-                state: {
-                    ...(location.state as object),
-                    removeFriendDialog: true,
-                },
-            }) as Promise<void>;
-        } else {
-            return navigate(-1) as Promise<void>;
-        }
-    }
-
-    return {
-        open,
-        setOpen,
-    };
 }
 
 interface ProfileDropdownProps {
@@ -432,4 +454,256 @@ function ProfileDropdown({onDecline, showDecline}: ProfileDropdownProps) {
             />
         </div>
     );
+}
+
+interface LoadPostsIfFriendsProps {
+    user: UseQueryResult<UserDetailsResponse>;
+    onRequest: () => void;
+    onDecline: () => void;
+}
+
+function LoadPostsIfFriends({
+    user,
+    onRequest,
+    onDecline,
+}: LoadPostsIfFriendsProps) {
+    const app = useAppContext();
+    const posts = communityPosts.useFrom({app, user: user.data!.user});
+    return (
+        <ProfilePageLoaded
+            user={user}
+            posts={posts}
+            onRequest={onRequest}
+            onDecline={onDecline}
+        />
+    );
+}
+
+// todo: make /details also return posts
+interface ProfilePageLoadedProps {
+    user: UseQueryResult<UserDetailsResponse>;
+    posts?: UseInfiniteQueryResult<InfiniteData<CommunityFromResponse>>;
+    onRequest: () => void;
+    onDecline: () => void;
+}
+
+function ProfilePageLoaded({
+    user,
+    posts,
+    onRequest,
+    onDecline,
+}: ProfilePageLoadedProps) {
+    'use no memo';
+
+    const showPosts = posts?.data && posts.data.pages[0].data.length > 0;
+
+    const t = useTranslations('profile');
+    const parentRef = useRef<HTMLDivElement | null>(null);
+    const items: Item[] = [];
+
+    items.push({
+        key: 'header',
+        Component: (
+            <div className="px-4 pt-4 sm:px-8 sm:pt-8 md:px-8 md:pt-0">
+                <div
+                    className={cn(
+                        'flex flex-col md:pb-12 md:p-8 gap-4',
+                        'transition-colors',
+                        'md:bg-card md:rounded-xl md:border md:border-border',
+                        'md:max-w-2xl mx-auto',
+                    )}
+                >
+                    <ProfileHeader
+                        userDetails={user.data!.user}
+                        onRequest={onRequest}
+                        onDecline={onDecline}
+                    />
+                    <InterestsBlock interests={user.data!.user.interests} />
+                    {user.data!.commonFriends!.length > 0 && (
+                        <FriendsBlock
+                            friends={user.data!.commonFriends!}
+                            id={user.data!.user.id}
+                        />
+                    )}
+                    {showPosts && (
+                        <span
+                            className={cn(
+                                'flex-1 text-sm font-semibold',
+                                'uppercase text-foreground',
+                                'md:hidden',
+                            )}
+                        >
+                            {t('community')}
+                        </span>
+                    )}
+                </div>
+            </div>
+        ),
+    });
+
+    if (showPosts) {
+        items.push(...createPostsBlock({posts: posts}));
+    }
+
+    const virtualizer = useListVirtualizer({
+        items,
+        parentRef,
+        id: user.data!.user.id,
+    });
+
+    return (
+        <List virtualizer={virtualizer} parentRef={parentRef} items={items} />
+    );
+}
+
+export interface Item {
+    key: string;
+    Component: ReactElement;
+}
+
+interface ScrollState {
+    initialOffset: number;
+    initialMeasurementsCache: VirtualItem[];
+}
+
+export interface ListVirtualizerProps {
+    id: UserId;
+    items: Item[];
+    parentRef: React.RefObject<HTMLDivElement | null>;
+}
+
+export function useListVirtualizer({
+    items,
+    parentRef,
+    id,
+}: ListVirtualizerProps) {
+    const navigationType = useNavigationType();
+    const saved = useMemo(() => {
+        if (navigationType !== NavigationType.Pop) {
+            return null;
+        }
+        return JSON.parse(
+            sessionStorage.getItem('profile.scroll') ?? 'null',
+        ) as ScrollState;
+    }, [navigationType]);
+
+    // eslint-disable-next-line react-hooks/incompatible-library
+    const virtualizer = useVirtualizer({
+        count: items.length,
+        getItemKey: index => items[index].key,
+        getScrollElement: () => parentRef.current,
+        estimateSize: () => 1000,
+        overscan: useOverscanAnimation(10),
+        initialOffset: saved?.initialOffset,
+        initialMeasurementsCache: saved?.initialMeasurementsCache,
+        onChange: virtualizer => {
+            if (virtualizer.isScrolling) return;
+            sessionStorage.setItem(
+                `user.${id}.scroll`,
+                JSON.stringify({
+                    initialOffset: virtualizer.scrollOffset,
+                    initialMeasurementsCache: virtualizer.measurementsCache,
+                }),
+            );
+        },
+    });
+
+    virtualizer.shouldAdjustScrollPositionOnItemSizeChange = (
+        item,
+        _delta,
+        instance,
+    ) => item.start < (instance.scrollOffset ?? 0);
+
+    return virtualizer;
+}
+
+function useOverscanAnimation(target: number): number {
+    const [overscan, setOverscan] = useState(0);
+    useEffect(() => {
+        if (overscan >= target) return;
+        const callback = window.setTimeout(() => {
+            setOverscan(value => value + 1);
+        }, 100);
+        return () => window.clearTimeout(callback);
+    }, [overscan]);
+    return overscan;
+}
+
+interface ListProps {
+    virtualizer: Virtualizer<HTMLDivElement, Element>;
+    parentRef: RefObject<HTMLDivElement | null>;
+    items: Item[];
+}
+
+// PARENT CONTAINER SHOULD 'use no memo';
+function List({virtualizer, parentRef, items}: ListProps) {
+    'use no memo';
+    return (
+        <div
+            ref={parentRef}
+            className="w-full h-full overflow-y-auto scrollbar-none"
+        >
+            <div
+                className="my-4"
+                style={{
+                    width: '100%',
+                    height: `${virtualizer.getTotalSize()}px`,
+                    position: 'relative',
+                }}
+            >
+                {virtualizer.getVirtualItems().map(item => (
+                    <div
+                        key={item.key}
+                        ref={virtualizer.measureElement}
+                        data-index={item.index}
+                        style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: '50%',
+                            transform: `translate(-50%, ${item.start}px)`,
+                            width: '100%',
+                        }}
+                    >
+                        {items[item.index].Component}
+                        <div className="h-4" />
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+type RemoveFriendDialogState = {removeFriendDialog?: true} | null;
+
+export interface RemoveFriendDialogController {
+    open: boolean;
+    setOpen: (open: boolean) => Promise<void>;
+}
+
+export function useRemoveFriendDialogController(): RemoveFriendDialogController {
+    const router = useAppRouter();
+    const location = useLocation();
+    const navigate = useNavigate();
+
+    const open = !!(location.state as RemoveFriendDialogState)
+        ?.removeFriendDialog;
+
+    function setOpen(value: boolean) {
+        const location = router.location();
+        if (value) {
+            return navigate(location, {
+                state: {
+                    ...(location.state as object),
+                    removeFriendDialog: true,
+                },
+            }) as Promise<void>;
+        } else {
+            return navigate(-1) as Promise<void>;
+        }
+    }
+
+    return {
+        open,
+        setOpen,
+    };
 }

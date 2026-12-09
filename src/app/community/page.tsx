@@ -380,13 +380,15 @@ function CreatePostCard({className, onPostCreated}: CreatePostCardProps) {
                 if (createRich.type !== 'ok') {
                     throw new Error(createRich.message);
                 }
-                const result = await backend.communityPost({
-                    rich: createRich.payload,
-                    private: isPrivate,
-                });
+                const result = forceUnwrap(
+                    await backend.communityPost({
+                        rich: createRich.payload,
+                        private: isPrivate,
+                    }),
+                );
                 const details = {
                     type: 'plain' as const,
-                    ...forceUnwrap(result),
+                    ...result,
                 };
                 await communityPosts.setDetails(app, [
                     {

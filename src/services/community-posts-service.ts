@@ -287,7 +287,7 @@ async function fromQueryFn(
 
 function fromOptions(app: AppContext, user: UserDescriptor) {
     return infiniteQueryOptions({
-        queryKey: ['communityFrom'],
+        queryKey: ['communityFrom', user.id, user.accessHash],
         queryFn: ({pageParam}) => fromQueryFn(app, user, pageParam),
         initialPageParam: null as string | null,
         getNextPageParam: lastPage => lastPage.nextId,
