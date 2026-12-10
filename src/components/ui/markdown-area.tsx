@@ -21,6 +21,7 @@ import { VFile } from 'vfile';
 import { createRichEntityId, RichDetails } from '@/network/rich-text';
 import * as entity from '@/components/ui/entity';
 import { UserDetails } from '@/types/user-details';
+import { showYouTubeIFrames, YouTubeEmbed } from './markdown-youtube';
 
 const linkClass = cn(
     'font-medium text-primary underline underline-offset-4',
@@ -75,7 +76,7 @@ function MarkdownAreaComponent(
             )}>
             <ReactMarkdown
                 remarkPlugins={[remarkBreaks, remarkGfm, remarkGemoji, injectPlaintext, avoidEmptyLists, remarkMath]}
-                rehypePlugins={[rehypeRaw, [rehypeSanitize, sanitizeSchema], rehypeKatex]}
+                rehypePlugins={[rehypeRaw, [rehypeSanitize, sanitizeSchema], showYouTubeIFrames, rehypeKatex]}
                 // url sanitization happens in rehypeSanitize
                 urlTransform={url => url}
                 components={{
@@ -141,7 +142,10 @@ function MarkdownAreaComponent(
                         <audio className={cn("max-w-full", className)} controls {...props} />
                     ),
                     video: ({className, node: _, ...props}) => (
-                        <video className={cn("max-w-full rounded-lg", className)} controls {...props} />
+                        <video
+                            className={cn("max-w-full rounded-lg", className)}
+                            onClick={e => e.stopPropagation()}
+                            controls {...props} />
                     ),
                     code: ({children, className, node: _, ...rest}) => {
                         const match = /language-(\w+)/.exec(className || '')
@@ -179,6 +183,9 @@ function MarkdownAreaComponent(
                         <span className="inline-block mb-1">
                             <sub>{children}</sub>
                         </span>
+                    ),
+                    iframe: ({node: _, ...props}) => (
+                        <YouTubeEmbed {...props} />
                     ),
                 }}
             >
