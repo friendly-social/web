@@ -94,7 +94,7 @@ function MarkdownAreaComponent(
                                 <img
                                     onClick={onImageClick}
                                     className={cn(
-                                        "rounded-lg max-h-[70vh]",
+                                        "rounded-lg max-h-[50vh]",
                                         onImageClick ? 'cursor-pointer' : '',
                                     )}
                                     {...props} />
@@ -143,7 +143,7 @@ function MarkdownAreaComponent(
                     ),
                     video: ({className, node: _, ...props}) => (
                         <video
-                            className={cn("max-w-full rounded-lg", className)}
+                            className={cn("max-w-full rounded-lg max-h-[50vh]", className)}
                             onClick={e => e.stopPropagation()}
                             controls {...props} />
                     ),
