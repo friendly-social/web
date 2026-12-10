@@ -16,7 +16,10 @@ export function YouTubeEmbed(
                 <img
                     className="aspect-video object-cover w-full rounded-lg"
                     src={`https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg`}
-                    onClick={() => setPlaying(true)} />
+                    onClick={e => {
+                        setPlaying(true);
+                        e.stopPropagation();
+                    }} />
                 <Play
                     fill="#ffffff"
                     stroke="#ffffff"

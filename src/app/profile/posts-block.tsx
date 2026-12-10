@@ -1,7 +1,7 @@
 import {CommunityFromResponse} from '@/network/friendly-client';
 import {InfiniteData, UseInfiniteQueryResult} from '@tanstack/react-query';
 import {Loader2} from 'lucide-react';
-import React, {useEffect} from 'react';
+import {useEffect} from 'react';
 import {Item} from './page';
 import {CommunityPostCard} from '../community/post';
 import {cn} from 'cn';
