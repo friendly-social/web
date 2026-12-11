@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { Play } from "lucide-react";
+import { Check, ExternalLink, Link, Play } from "lucide-react";
 import { ComponentProps, useState } from "react";
 import * as hast from 'hast';
 import { visit } from "unist-util-visit";
@@ -8,7 +8,20 @@ export function YouTubeEmbed(
     props: ComponentProps<'iframe'>,
 ) {
     const youtubeId = (props as { 'data-youtube-id': string })["data-youtube-id"];
+    const url = `https://youtu.be/${youtubeId}`;
     const [playing, setPlaying] = useState(false);
+    const [linkCopied, setLinkCopied] = useState(false);
+
+    function copy() {
+        if (linkCopied) return;
+        void navigator.clipboard.writeText(url);
+        setLinkCopied(true);
+        setTimeout(() => setLinkCopied(false), 500);
+    }
+
+    function open() {
+        window.open(url, '_blank');
+    }
 
     if (!playing) {
         return (
@@ -20,6 +33,32 @@ export function YouTubeEmbed(
                         setPlaying(true);
                         e.stopPropagation();
                     }} />
+                {linkCopied
+                    ? (
+                        <Check
+                            stroke="#ffffff"
+                            className={cn(
+                                "absolute w-12 h-12",
+                                "mr-16",
+                                "right-1/2 top-1/2 translate-x-1/2 -translate-y-1/2",
+                                "p-3",
+                                "bg-[#00000088] rounded-full",
+                            )}/>
+                    ) : (
+                        <Link
+                            onClick={(e) => {
+                                copy();
+                                e.stopPropagation();
+                            }}
+                            stroke="#ffffff"
+                            className={cn(
+                                "absolute w-12 h-12",
+                                "mr-16",
+                                "right-1/2 top-1/2 translate-x-1/2 -translate-y-1/2",
+                                "p-3",
+                                "bg-[#00000088] rounded-full",
+                            )}/>
+                    )}
                 <Play
                     fill="#ffffff"
                     stroke="#ffffff"
@@ -30,6 +69,20 @@ export function YouTubeEmbed(
                         "bg-[#00000088] rounded-full",
                         "pointer-events-none",
                     )} />
+                <ExternalLink
+                    onClick={(e) => {
+                        open();
+                        e.stopPropagation();
+                    }}
+                    stroke="#ffffff"
+                    className={cn(
+                        "absolute w-12 h-12",
+                        "ml-16",
+                        "left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2",
+                        "p-3",
+                        "bg-[#00000088] rounded-full",
+                        "overflow-visible",
+                    )}/>
             </span>
         );
     }
