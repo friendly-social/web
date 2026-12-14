@@ -25,7 +25,7 @@ export function YouTubeEmbed(
 
     if (!playing) {
         return (
-            <span className="relative cursor-pointer">
+            <span className="relative cursor-pointer block">
                 <img
                     className="aspect-video object-cover w-full rounded-lg"
                     src={`https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg`}
