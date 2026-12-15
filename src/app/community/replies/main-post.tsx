@@ -1,5 +1,6 @@
 import {Button} from '@/components/ui/button';
 import * as richEditor from '@/components/lexical-rich-editor';
+import * as authService from '@/services/auth-service';
 import {useImagePreviewerController} from '@/components/image-previewer';
 import {AdjusterPayload, Adjuster, AdjusterCrop} from '@/components/adjuster';
 import {isMobile} from '@/lib/is-mobile';
@@ -25,6 +26,7 @@ import {
     Eye,
     Lock,
     Clock,
+    Repeat2,
 } from 'lucide-react';
 import {cn} from '@/lib/utils';
 import {users} from '@/services/users-service';
@@ -75,8 +77,9 @@ import {useAppRouter} from '@/components/app-router-provider';
 import {StyledDialogWrapper} from '@/components/styled-dialog-wrapper';
 import {Dialog} from 'radix-ui';
 import {Spinner} from '@/components/ui/spinner';
-import {UserDescriptor} from '@/types/user-details';
+import {UserDescriptor, UserDetails} from '@/types/user-details';
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip';
+import {AvatarGroup} from '@/components/ui/avatar';
 
 const MarkdownArea = lazy(() =>
     import('@/components/ui/markdown-area').then(m => ({
@@ -149,6 +152,20 @@ export function MainPostCard({
         popDepth,
         onSuccess: () => editorRef.current && richEditor.clearText(editor()),
     });
+
+    const shareMutation = communityPosts.useShareMutation(app, details.post);
+    const unshareMutation = communityPosts.useUnshareMutation(
+        app,
+        details.post,
+    );
+    const authorization = authService.get(app)!;
+    const isPlain = details.post.type === 'plain';
+    const shared =
+        details.post.type === 'plain' &&
+        details.post.sharedBy.some(user => user.id === authorization.id);
+    const selfPost =
+        details.post.type === 'plain' &&
+        details.post.owner.id === authorization.id;
 
     const threadConfirmDialog = useThreadConfirmDialogController();
 
@@ -391,6 +408,22 @@ export function MainPostCard({
             />
             <div className="h-2" />
             <div className={cn('flex gap-1 overflow-x-auto scrollbar-none')}>
+                {!details.post.private && !selfPost && isPlain && (
+                    <Share
+                        onClick={() => {
+                            if (shared) {
+                                unshareMutation.mutate();
+                            } else {
+                                shareMutation.mutate();
+                            }
+                        }}
+                        loading={
+                            shareMutation.isPending || unshareMutation.isPending
+                        }
+                        shared={shared}
+                        disabled={isSubmitting}
+                    />
+                )}
                 {emojis.map((emoji, index) => (
                     <Emoji
                         key={index}
@@ -615,6 +648,40 @@ function InputField({
     );
 }
 
+interface ShareProps {
+    onClick: (value: React.UIEvent) => void;
+    loading: boolean;
+    shared: boolean;
+    disabled: boolean;
+}
+
+function Share({onClick, loading, shared, disabled}: ShareProps) {
+    return (
+        <span
+            onClick={event => {
+                if (disabled) return;
+                if (loading) return;
+                onClick(event);
+            }}
+            onMouseDown={event => event.preventDefault()}
+            className={cn(
+                'bg-card rounded-xl',
+                'border border-border p-1.5 hover:bg-accent/50',
+                'cursor-pointer',
+                disabled ? 'opacity-40' : '',
+            )}
+        >
+            {loading ? (
+                <Loader2 className="size-[calc(1em+0.25rem)] animate-spin text-muted-foreground" />
+            ) : shared ? (
+                <Check className="size-[calc(1em+0.25rem)] text-muted-foreground" />
+            ) : (
+                <Repeat2 className="size-[calc(1em+0.25rem)] text-muted-foreground" />
+            )}
+        </span>
+    );
+}
+
 interface EmojiProps {
     emoji: string;
     onClick: (value: React.UIEvent) => void;
@@ -630,8 +697,8 @@ function Emoji({emoji, onClick, disabled}: EmojiProps) {
             }}
             onMouseDown={event => event.preventDefault()}
             className={cn(
-                'flex bg-card rounded-xl',
-                'border border-border flex-row gap-2 px-2 py-1 hover:bg-accent/50',
+                'bg-card rounded-xl',
+                'border border-border px-2 py-1 hover:bg-accent/50',
                 'cursor-pointer',
                 disabled ? 'opacity-40' : '',
             )}
@@ -700,85 +767,124 @@ function MainPostCardPlain({
         await navigate(`/user/${descriptor.id}`);
     }
 
-    return (
-        <div
-            className={cn(
-                first ? 'rounded-tl-xl rounded-tr-xl' : '',
-                'border-l border-r border-t border-border',
-                'bg-card p-4',
-                action === 'edit'
-                    ? 'pointer-events-none opacity-50 select-none'
-                    : '',
-            )}
-        >
-            <div className="flex gap-3">
-                <StyledAvatar
-                    avatarClassName="w-10 h-10 cursor-pointer"
-                    onClick={event => void navigateProfile(event, post.owner)}
-                    src={avatarUrl}
-                    nickname={post.owner.nickname}
-                    isFrozen={post.owner.isFrozen}
-                />
-                <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                        <p
-                            className="font-semibold text-foreground truncate cursor-pointer"
-                            onClick={event => {
-                                if (
-                                    window.getSelection()?.isCollapsed === false
-                                )
-                                    return;
-                                void navigateProfile(event, post.owner);
-                            }}
-                        >
-                            {post.private && (
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Lock className="inline h-[1em] w-[1em] mt-px me-1 align-text-top" />
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        {t('private-tooltip')}
-                                    </TooltipContent>
-                                </Tooltip>
-                            )}
-                            {post.owner.nickname}
-                        </p>
-                        <span
-                            title={postTime.toLocaleString()}
-                            className="flex items-center gap-1 text-xs text-muted-foreground whitespace-nowrap shrink-0"
-                        >
-                            <Clock className="h-3 w-3" />
-                            {formatTimeAgo(t, postTime)}
-                            {post.edited ? ' ' + t('edited') : undefined}
-                        </span>
-                        <div className="flex-1" />
-                        <MainPostMenu
-                            onCopyMarkdown={onCopyMarkdown}
-                            onDelete={onDelete}
-                            onEdit={onEdit}
-                            showDelete={isAuthor}
-                            showEdit={isAuthor}
-                        />
-                    </div>
-                    <MarkdownArea
-                        className="text-foreground break-words"
-                        render={{
-                            rich: post.rich,
-                            mention: {
-                                onClick: (event, user) =>
-                                    void navigateProfile(event, user),
-                            },
+    const content = (
+        <div className="flex gap-3">
+            <StyledAvatar
+                avatarClassName="w-10 h-10 cursor-pointer"
+                onClick={event => void navigateProfile(event, post.owner)}
+                src={avatarUrl}
+                nickname={post.owner.nickname}
+                isFrozen={post.owner.isFrozen}
+            />
+            <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                    <p
+                        className="font-semibold text-foreground truncate cursor-pointer"
+                        onClick={event => {
+                            if (window.getSelection()?.isCollapsed === false)
+                                return;
+                            void navigateProfile(event, post.owner);
                         }}
-                        onImageClick={e => {
-                            e.stopPropagation();
-                            void imagePreviewer.setPayload({
-                                type: 'open',
-                                src: e.currentTarget.src,
-                            });
-                        }}
+                    >
+                        {post.private && (
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Lock className="inline h-[1em] w-[1em] mt-px me-1 align-text-top" />
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    {t('private-tooltip')}
+                                </TooltipContent>
+                            </Tooltip>
+                        )}
+                        {post.owner.nickname}
+                    </p>
+                    <span
+                        title={postTime.toLocaleString()}
+                        className="flex items-center gap-1 text-xs text-muted-foreground whitespace-nowrap shrink-0"
+                    >
+                        <Clock className="h-3 w-3" />
+                        {formatTimeAgo(t, postTime)}
+                        {post.edited ? ' ' + t('edited') : undefined}
+                    </span>
+                    <div className="flex-1" />
+                    <MainPostMenu
+                        onCopyMarkdown={onCopyMarkdown}
+                        onDelete={onDelete}
+                        onEdit={onEdit}
+                        showDelete={isAuthor}
+                        showEdit={isAuthor}
                     />
                 </div>
+                <MarkdownArea
+                    className="text-foreground break-words"
+                    render={{
+                        rich: post.rich,
+                        mention: {
+                            onClick: (event, user) =>
+                                void navigateProfile(event, user),
+                        },
+                    }}
+                    onImageClick={e => {
+                        e.stopPropagation();
+                        void imagePreviewer.setPayload({
+                            type: 'open',
+                            src: e.currentTarget.src,
+                        });
+                    }}
+                />
             </div>
+        </div>
+    );
+
+    return (
+        <div>
+            <SharedBy
+                sharedBy={post.sharedBy}
+                onClick={(e, user) => void navigateProfile(e, user)}
+            />
+            <div
+                className={cn(
+                    first ? 'rounded-tl-xl rounded-tr-xl' : '',
+                    'border-l border-r border-t border-border',
+                    'bg-card p-4',
+                    action === 'edit'
+                        ? 'pointer-events-none opacity-50 select-none'
+                        : '',
+                )}
+            >
+                {content}
+            </div>
+        </div>
+    );
+}
+
+interface SharedByProps {
+    sharedBy: UserDetails[];
+    onClick: (event: React.MouseEvent, user: UserDescriptor) => void;
+}
+
+function SharedBy({sharedBy, onClick}: SharedByProps) {
+    if (sharedBy.length === 0) return;
+    return (
+        <div className="flex flex-row ms-2 mb-1 -mt-2 items-center">
+            via
+            <AvatarGroup className="ms-2">
+                {sharedBy.toReversed().map(user => (
+                    <StyledAvatar
+                        avatarClassName={cn('w-5 h-5')}
+                        fallbackClassName="text-[0.4rem]"
+                        key={user.id}
+                        onClick={e => onClick(e, user)}
+                        src={
+                            user.avatar
+                                ? createFileLink(user.avatar)
+                                : undefined
+                        }
+                        nickname={user.nickname}
+                        isFrozen={user.isFrozen}
+                    />
+                ))}
+            </AvatarGroup>
         </div>
     );
 }

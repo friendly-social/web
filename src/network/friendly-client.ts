@@ -70,6 +70,12 @@ export interface FriendlyClient {
     communityPost(
         request: CommunityPostRequest,
     ): Promise<Result<CommunityPostDetailsPlain, NetworkError>>;
+    communityShare(
+        request: CommunityShareRequest,
+    ): Promise<Result<void, NetworkError>>;
+    communityUnshare(
+        request: CommunityUnshareRequest,
+    ): Promise<Result<void, NetworkError>>;
     communityList(
         request: CommunityListRequest,
     ): Promise<Result<CommunityListResponse, NetworkError>>;
@@ -413,6 +419,32 @@ export class FriendlyClientImpl implements FriendlyClient {
         );
     }
 
+    communityShare(
+        request: CommunityShareRequest,
+    ): Promise<Result<void, NetworkError>> {
+        return this.safeRequest(
+            this.client
+                .post(
+                    `/community/${request.post.id}/${request.post.accessHash}/share`,
+                    request,
+                )
+                .then(() => undefined),
+        );
+    }
+
+    communityUnshare(
+        request: CommunityUnshareRequest,
+    ): Promise<Result<void, NetworkError>> {
+        return this.safeRequest(
+            this.client
+                .post(
+                    `/community/${request.post.id}/${request.post.accessHash}/unshare`,
+                    request,
+                )
+                .then(() => undefined),
+        );
+    }
+
     communityList({
         cursorId,
     }: CommunityListRequest): Promise<
@@ -735,6 +767,14 @@ export function createCommunityPostRichPayload(
     };
 }
 
+export interface CommunityShareRequest {
+    post: CommunityPostDescriptor;
+}
+
+export interface CommunityUnshareRequest {
+    post: CommunityPostDescriptor;
+}
+
 export interface CommunityListRequest {
     cursorId: string | null;
 }
@@ -829,6 +869,7 @@ export interface CommunityPostDetailsPlain {
     instant: string;
     private: boolean;
     replyPreviews: UserDetails[];
+    sharedBy: UserDetails[];
     newUnreadId: CommunityPostId | null;
     rich: RichDetails;
     owner: UserDetails;

@@ -4,7 +4,6 @@ import {Loader2} from 'lucide-react';
 import {useEffect} from 'react';
 import {Item} from './page';
 import {CommunityPostCard} from '../community/post';
-import {cn} from 'cn';
 
 export interface PostsBlockProps {
     posts: UseInfiniteQueryResult<InfiniteData<CommunityFromResponse>>;
@@ -21,10 +20,8 @@ export function createPostsBlock({posts}: PostsBlockProps): Item[] {
                 Component: (
                     <div className="px-4 sm:px-8 md:px-8">
                         <CommunityPostCard
-                            className={cn(
-                                'bg-card rounded-xl border border-border',
-                                'max-w-2xl mx-auto',
-                            )}
+                            className="max-w-2xl mx-auto"
+                            contentClassName="bg-card rounded-xl border border-border"
                             postId={post.id}
                             minimizeToolbar={false}
                             minimizeText={true}

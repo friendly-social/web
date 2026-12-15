@@ -48,9 +48,10 @@ function self(app: AppContext): Resource<UserDetailsResponse> {
 }
 
 function ensureCachedSelf(app: AppContext): Promise<UserDetailsResponse> {
-    return app.queryClient.ensureQueryData({
+    return app.queryClient.query({
         ...selfOptions(app),
         retry: true,
+        staleTime: 'static',
     });
 }
 

@@ -16,6 +16,7 @@ import {useState, useEffect} from 'react';
 import {CommunityPostId} from '@/network/friendly-client';
 import {CommunityPostDetails} from '@/network/friendly-client';
 import {UserDescriptor} from '@/types/user-details';
+import {users} from './users-service';
 
 function postOptions(id: CommunityPostId) {
     return queryOptions<CommunityPostDetails>({
@@ -144,6 +145,52 @@ function useViewMutation(app: AppContext, descriptor: CommunityPostDescriptor) {
             });
             void app.queryClient.invalidateQueries({
                 queryKey: ['activityNewUnreads'],
+            });
+        },
+    });
+}
+
+function useShareMutation(
+    app: AppContext,
+    descriptor: CommunityPostDescriptor,
+) {
+    const id = descriptor.id;
+    return useMutation({
+        mutationKey: ['communityPost', id, 'share'],
+        mutationFn: async () => {
+            await app.backend.communityShare({post: descriptor});
+            const post = app.queryClient.getQueryData(postOptions(id).queryKey);
+            if (!post) return;
+            const self = await users.ensureCachedSelf(app);
+            app.queryClient.setQueryData(postOptions(id).queryKey, {
+                ...post,
+                ...(post.type === 'plain' && {
+                    sharedBy: [self.user, ...post.sharedBy],
+                }),
+            });
+        },
+    });
+}
+
+function useUnshareMutation(
+    app: AppContext,
+    descriptor: CommunityPostDescriptor,
+) {
+    const id = descriptor.id;
+    return useMutation({
+        mutationKey: ['communityPost', id, 'unshare'],
+        mutationFn: async () => {
+            await app.backend.communityUnshare({post: descriptor});
+            const post = app.queryClient.getQueryData(postOptions(id).queryKey);
+            if (!post) return;
+            const self = await users.ensureCachedSelf(app);
+            app.queryClient.setQueryData(postOptions(id).queryKey, {
+                ...post,
+                ...(post.type === 'plain' && {
+                    sharedBy: post.sharedBy.filter(user => {
+                        return user.id !== self.user.id;
+                    }),
+                }),
             });
         },
     });
@@ -355,4 +402,6 @@ export const communityPosts = {
     prefetchList,
     useViewMutation,
     useFrom,
+    useShareMutation,
+    useUnshareMutation,
 };

@@ -29,6 +29,8 @@ import {
     CommunityPostDetailsPlain,
     CommunityFromResponse,
     CommunityFromRequest,
+    CommunityShareRequest,
+    CommunityUnshareRequest,
 } from '@/network/friendly-client';
 import {NetworkError} from '@/network/errors';
 import {err, ok, Result} from '@/network/result';
@@ -183,6 +185,18 @@ export class BackendService {
         request: CommunityPostRequest,
     ): Promise<Result<CommunityPostDetailsPlain, NetworkError>> {
         return this.client.communityPost(request);
+    }
+
+    communityShare(
+        request: CommunityShareRequest,
+    ): Promise<Result<void, NetworkError>> {
+        return this.client.communityShare(request);
+    }
+
+    communityUnshare(
+        request: CommunityUnshareRequest,
+    ): Promise<Result<void, NetworkError>> {
+        return this.client.communityUnshare(request);
     }
 
     async communityList(

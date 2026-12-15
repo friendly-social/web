@@ -16,7 +16,7 @@ import {communityPosts} from '@/services/community-posts-service';
 import {CommunityPostId} from '@/network/friendly-client';
 import {cn} from '@/lib/utils';
 import {useEffect, useRef, useState, lazy} from 'react';
-import {UserDescriptor} from '@/types/user-details';
+import {UserDescriptor, UserDetails} from '@/types/user-details';
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip';
 
 const MarkdownArea = lazy(() =>
@@ -27,6 +27,7 @@ const MarkdownArea = lazy(() =>
 
 export interface CommunityPostCardProps {
     className?: string;
+    contentClassName?: string;
     postId: CommunityPostId;
     minimizeText?: boolean;
     minimizeToolbar?: boolean;
@@ -44,6 +45,7 @@ export function CommunityPostCard(props: CommunityPostCardProps) {
             return (
                 <CommunityPostCardPlain
                     className={props.className}
+                    contentClassName={props.contentClassName}
                     post={post}
                     minimizeText={props.minimizeText}
                     minimizeToolbar={props.minimizeToolbar}
@@ -54,6 +56,7 @@ export function CommunityPostCard(props: CommunityPostCardProps) {
             return (
                 <CommunityPostCardDeleted
                     className={props.className}
+                    contentClassName={props.contentClassName}
                     post={post}
                     popDepth={props.popDepth}
                 />
@@ -63,6 +66,7 @@ export function CommunityPostCard(props: CommunityPostCardProps) {
 
 export interface CommunityPostCardPlainProps {
     className?: string;
+    contentClassName?: string;
     post: CommunityPostDetailsPlain;
     minimizeText?: boolean;
     minimizeToolbar?: boolean;
@@ -71,6 +75,7 @@ export interface CommunityPostCardPlainProps {
 
 function CommunityPostCardPlain({
     className,
+    contentClassName,
     post,
     minimizeText,
     minimizeToolbar,
@@ -130,132 +135,175 @@ function CommunityPostCardPlain({
         });
     }
 
-    return (
-        <div
-            className={cn('p-4', className)}
-            onClick={e => {
-                if (window.getSelection()?.isCollapsed === false) return;
-                navigateReplies(e, {showKeyboard: false});
-            }}
-            onAuxClick={e => navigateReplies(e, {showKeyboard: false})}
-        >
-            <div className="flex gap-3">
-                <StyledAvatar
-                    avatarClassName="w-10 h-10 cursor-pointer"
-                    onClick={event => void navigateProfile(event, post.owner)}
-                    src={avatarUrl}
-                    nickname={post.owner.nickname}
-                    isFrozen={post.owner.isFrozen}
-                />
-                <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                        <span
-                            className="font-semibold text-foreground truncate cursor-pointer"
-                            onClick={event => {
-                                if (
-                                    window.getSelection()?.isCollapsed === false
-                                )
-                                    return;
-                                void navigateProfile(event, post.owner);
-                            }}
-                        >
-                            {post.private && (
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Lock className="inline h-[1em] w-[1em] mt-px me-1 align-text-top" />
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        {t('private-tooltip')}
-                                    </TooltipContent>
-                                </Tooltip>
-                            )}
-                            {post.owner.nickname}
-                        </span>
-                        <span
-                            title={postTime.toLocaleString()}
-                            className="flex items-center gap-1 text-xs text-muted-foreground whitespace-nowrap"
-                        >
-                            <Clock className="h-3 w-3" />
-                            {formatTimeAgo(t, postTime)}
-                            {post.edited ? ' ' + t('edited') : undefined}
-                        </span>
-                    </div>
-                    <MarkdownArea
-                        className={cn(
-                            'text-foreground transition-all duration-300 ease-in-out',
-                            minimizeText && [
-                                'line-clamp-10 max-h-[50vh]',
-                                isTruncated && 'fade-mask',
-                            ],
-                        )}
-                        ref={textRef}
-                        render={{
-                            rich: post.rich,
-                            mention: {
-                                onClick: (event, user) =>
-                                    void navigateProfile(event, user),
-                            },
+    const content = (
+        <div className="flex gap-3">
+            <StyledAvatar
+                avatarClassName="w-10 h-10 cursor-pointer"
+                onClick={event => void navigateProfile(event, post.owner)}
+                src={avatarUrl}
+                nickname={post.owner.nickname}
+                isFrozen={post.owner.isFrozen}
+            />
+            <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                    <span
+                        className="font-semibold text-foreground truncate cursor-pointer"
+                        onClick={event => {
+                            if (window.getSelection()?.isCollapsed === false)
+                                return;
+                            void navigateProfile(event, post.owner);
                         }}
-                        onImageClick={e => {
-                            e.stopPropagation();
-                            void imagePreviewer.setPayload({
-                                type: 'open',
-                                src: e.currentTarget.src,
-                            });
-                        }}
-                    />
-                </div>
-            </div>
-            {!minimizeToolbar && (
-                <div className="flex items-center justify-end mt-2">
-                    {post.newUnreadId && (
-                        <span
-                            className={cn(
-                                'h-2 w-2 bg-primary rounded-full me-2.5',
-                            )}
-                        />
-                    )}
-                    {post.replyPreviews.length > 0 && (
-                        <AvatarGroup>
-                            {post.replyPreviews.toReversed().map(user => (
-                                <StyledAvatar
-                                    avatarClassName={cn('w-6 h-6')}
-                                    fallbackClassName="text-[0.7em]"
-                                    key={user.id}
-                                    src={
-                                        user.avatar
-                                            ? createFileLink(user.avatar)
-                                            : undefined
-                                    }
-                                    nickname={user.nickname}
-                                    isFrozen={user.isFrozen}
-                                />
-                            ))}
-                        </AvatarGroup>
-                    )}
-                    <Button
-                        onClick={e => navigateReplies(e, {showKeyboard: true})}
-                        variant="ghost"
-                        size="sm"
-                        className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground hover:bg-accent"
                     >
-                        <MessageCircle className="h-4 w-4" />
-                        {<p>{t('reply')}</p>}
-                    </Button>
+                        {post.private && (
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Lock className="inline h-[1em] w-[1em] mt-px me-1 align-text-top" />
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    {t('private-tooltip')}
+                                </TooltipContent>
+                            </Tooltip>
+                        )}
+                        {post.owner.nickname}
+                    </span>
+                    <span
+                        title={postTime.toLocaleString()}
+                        className="flex items-center gap-1 text-xs text-muted-foreground whitespace-nowrap"
+                    >
+                        <Clock className="h-3 w-3" />
+                        {formatTimeAgo(t, postTime)}
+                        {post.edited ? ' ' + t('edited') : undefined}
+                    </span>
                 </div>
-            )}
+                <MarkdownArea
+                    className={cn(
+                        'text-foreground transition-all duration-300 ease-in-out',
+                        minimizeText && [
+                            'line-clamp-10 max-h-[50vh]',
+                            isTruncated && 'fade-mask',
+                        ],
+                    )}
+                    ref={textRef}
+                    render={{
+                        rich: post.rich,
+                        mention: {
+                            onClick: (event, user) =>
+                                void navigateProfile(event, user),
+                        },
+                    }}
+                    onImageClick={e => {
+                        e.stopPropagation();
+                        void imagePreviewer.setPayload({
+                            type: 'open',
+                            src: e.currentTarget.src,
+                        });
+                    }}
+                />
+            </div>
+        </div>
+    );
+
+    return (
+        <div className={className}>
+            <SharedBy
+                sharedBy={post.sharedBy}
+                onClick={(e, user) => void navigateProfile(e, user)}
+            />
+            <div
+                className={cn('p-4', contentClassName)}
+                onClick={e => {
+                    if (window.getSelection()?.isCollapsed === false) return;
+                    navigateReplies(e, {showKeyboard: false});
+                }}
+                onAuxClick={e => navigateReplies(e, {showKeyboard: false})}
+            >
+                {content}
+                {!minimizeToolbar && (
+                    <div className="flex items-center justify-end mt-2">
+                        {post.newUnreadId && (
+                            <span
+                                className={cn(
+                                    'h-2 w-2 bg-primary rounded-full me-2.5',
+                                )}
+                            />
+                        )}
+                        {post.replyPreviews.length > 0 && (
+                            <AvatarGroup>
+                                {post.replyPreviews.toReversed().map(user => (
+                                    <StyledAvatar
+                                        avatarClassName={cn('w-6 h-6')}
+                                        fallbackClassName="text-[0.7em]"
+                                        key={user.id}
+                                        src={
+                                            user.avatar
+                                                ? createFileLink(user.avatar)
+                                                : undefined
+                                        }
+                                        nickname={user.nickname}
+                                        isFrozen={user.isFrozen}
+                                    />
+                                ))}
+                            </AvatarGroup>
+                        )}
+                        <Button
+                            onClick={e =>
+                                navigateReplies(e, {showKeyboard: true})
+                            }
+                            variant="ghost"
+                            size="sm"
+                            className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground hover:bg-accent"
+                        >
+                            <MessageCircle className="h-4 w-4" />
+                            {<p>{t('reply')}</p>}
+                        </Button>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
+
+interface SharedByProps {
+    sharedBy: UserDetails[];
+    onClick: (event: React.MouseEvent, user: UserDescriptor) => void;
+}
+
+function SharedBy({sharedBy, onClick}: SharedByProps) {
+    if (sharedBy.length === 0) return;
+    return (
+        <div className="flex flex-row ms-2 mb-1 -mt-2 items-center">
+            via
+            <AvatarGroup className="ms-2">
+                {sharedBy.toReversed().map(user => (
+                    <StyledAvatar
+                        avatarClassName={cn('w-5 h-5')}
+                        fallbackClassName="text-[0.4rem]"
+                        key={user.id}
+                        onClick={e => onClick(e, user)}
+                        src={
+                            user.avatar
+                                ? createFileLink(user.avatar)
+                                : undefined
+                        }
+                        nickname={user.nickname}
+                        isFrozen={user.isFrozen}
+                    />
+                ))}
+            </AvatarGroup>
         </div>
     );
 }
 
 interface CommunityPostCardDeletedProps {
     className?: string;
+    contentClassName?: string;
     post: CommunityPostDetailsDeleted;
     popDepth: number;
 }
 
 function CommunityPostCardDeleted({
     className,
+    contentClassName,
     post,
     popDepth,
 }: CommunityPostCardDeletedProps) {
@@ -279,6 +327,7 @@ function CommunityPostCardDeleted({
             className={cn(
                 'p-4 cursor-pointer flex items-center justify-between',
                 className,
+                contentClassName,
             )}
             onClick={e => {
                 if (window.getSelection()?.isCollapsed === false) return;

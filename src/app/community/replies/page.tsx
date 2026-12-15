@@ -245,7 +245,7 @@ function ReplyContent({
             <div className="flex flex-col">
                 {replyTo.upstream.length > 0 && (
                     <CommunityPostCard
-                        className={cn(
+                        contentClassName={cn(
                             'bg-card rounded-tl-xl rounded-tr-xl',
                             'border-t border-l border-r border-border',
                         )}
@@ -260,7 +260,7 @@ function ReplyContent({
                         .map(post => (
                             <CommunityPostCard
                                 key={post.id}
-                                className={cn(
+                                contentClassName={cn(
                                     'bg-card',
                                     'border-t border-l border-r border-border',
                                 )}
@@ -304,7 +304,7 @@ function ReplyContent({
                             return (
                                 <CommunityPostCard
                                     key={reply.post.id}
-                                    className="mb-2 bg-card rounded-xl border border-border"
+                                    contentClassName="mb-2 bg-card rounded-xl border border-border"
                                     postId={reply.post.id}
                                     minimizeToolbar={false}
                                     minimizeText={true}
@@ -371,7 +371,7 @@ function ThreadContent({thread, popDepth}: ThreadContentProps) {
         <>
             <CommunityPostCard
                 key={thread[0].id}
-                className={cn(
+                contentClassName={cn(
                     'bg-card rounded-tl-xl rounded-tr-xl',
                     'border border-border',
                 )}
@@ -385,7 +385,7 @@ function ThreadContent({thread, popDepth}: ThreadContentProps) {
                     .map(post => (
                         <CommunityPostCard
                             key={post.id}
-                            className="bg-card border-l border-r border-b border-border"
+                            contentClassName="bg-card border-l border-r border-b border-border"
                             postId={post.id}
                             minimizeToolbar={true}
                             popDepth={popDepth}
@@ -393,7 +393,7 @@ function ThreadContent({thread, popDepth}: ThreadContentProps) {
                     ))}
             <CommunityPostCard
                 key={thread.at(-1)!.id}
-                className={cn(
+                contentClassName={cn(
                     'bg-card rounded-bl-xl rounded-br-xl',
                     'border-b border-l border-r border-border',
                     'mb-2',

@@ -37,7 +37,7 @@ export function QueryProvider({children}: {children: React.ReactNode}) {
         void runCustomPersister({
             client,
             setHydrated: () => setHydrated(true),
-            buster: '7',
+            buster: '8',
             abort: abort.signal,
         });
         return () => {
