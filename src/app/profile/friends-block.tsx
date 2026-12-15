@@ -69,7 +69,7 @@ function List({items}: ListProps) {
             return null;
         }
         return JSON.parse(
-            sessionStorage.getItem('profile.scroll') ?? 'null',
+            sessionStorage.getItem('profile.friends-block.scroll') ?? 'null',
         ) as ScrollState;
     }, [navigationType]);
 
@@ -86,7 +86,7 @@ function List({items}: ListProps) {
         onChange: virtualizer => {
             if (virtualizer.isScrolling) return;
             sessionStorage.setItem(
-                'profile.scroll',
+                'profile.friends-block.scroll',
                 JSON.stringify({
                     initialOffset: virtualizer.scrollOffset,
                     initialMeasurementsCache: virtualizer.measurementsCache,

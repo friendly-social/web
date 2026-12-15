@@ -96,7 +96,7 @@ export function PeopleDialog({
                                         void allFriends.setOpen(true)
                                     }
                                 >
-                                    +{selectedCard.commonFriends.length - 5}
+                                    …
                                 </AvatarGroupCount>
                             )}
                         </AvatarGroup>
