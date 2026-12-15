@@ -104,8 +104,7 @@ function List({items}: ListProps) {
     return (
         <div ref={parentRef} className="w-full overflow-x-auto scrollbar-none">
             <div
-                ref={parentRef}
-                className="flex flex-row"
+                className="flex flex-row min-h-px"
                 style={{
                     width: `${virtualizer.getTotalSize()}px`,
                     paddingLeft: `${paddingLeft}px`,
