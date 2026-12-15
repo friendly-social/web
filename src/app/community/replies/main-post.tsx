@@ -166,6 +166,8 @@ export function MainPostCard({
     const selfPost =
         details.post.type === 'plain' &&
         details.post.owner.id === authorization.id;
+    const isPrivate = details.post.private;
+    const isRoot = details.upstream.length === 0;
 
     const threadConfirmDialog = useThreadConfirmDialogController();
 
@@ -408,7 +410,7 @@ export function MainPostCard({
             />
             <div className="h-2" />
             <div className={cn('flex gap-1 overflow-x-auto scrollbar-none')}>
-                {!details.post.private && !selfPost && isPlain && (
+                {!isPrivate && !selfPost && isPlain && isRoot && (
                     <Share
                         onClick={() => {
                             if (shared) {
