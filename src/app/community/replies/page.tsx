@@ -5,7 +5,7 @@ import {CommunityPostDetails} from '@/network/friendly-client';
 import {useLocation} from 'react-router';
 import {useScaffoldContext} from '@/app/scaffold';
 import {cn} from '@/lib/utils';
-import {X} from 'lucide-react';
+import {CircleQuestionMark, X} from 'lucide-react';
 import {communityPosts} from '@/services/community-posts-service';
 import {CommunityPostId} from '@/network/friendly-client';
 import {CommunityDetailsResponse} from '@/network/friendly-client';
@@ -13,10 +13,18 @@ import {Button} from '@/components/ui/button';
 import {useInfiniteQuery} from '@tanstack/react-query';
 import {Loader2, MessageCircle, AlertCircle} from 'lucide-react';
 import {useTranslations} from 'use-intl';
-import React, {useRef, useEffect, useLayoutEffect} from 'react';
+import React, {
+    useRef,
+    useEffect,
+    useLayoutEffect,
+    useMemo,
+    useState,
+} from 'react';
 import {useNavigate, useParams} from 'react-router';
 import {CommunityPostCard} from '../post';
 import {useAppContext} from '@/app.context';
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip';
+import {Popover, PopoverContent, PopoverTrigger} from '@/components/ui/popover';
 
 export function RepliesPage() {
     const navigate = useNavigate();
@@ -297,6 +305,8 @@ function ReplyContent({
             <div className="w-full min-h-[70dvh] flex flex-col">
                 <p className="text-sm font-semibold uppercase text-foreground py-2">
                     {t('replies')}
+                    {replyTo.post.type === 'plain' &&
+                        replyTo.post.sharedBy.length > 0 && <ExplainShares />}
                 </p>
                 {replies.map(reply => {
                     switch (reply.type) {
@@ -359,6 +369,53 @@ function ReplyContent({
             </div>
         </div>
     );
+}
+
+function ExplainShares() {
+    const t = useTranslations('replies');
+    const hasHover = useHasHover();
+    if (hasHover) {
+        return (
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <CircleQuestionMark
+                        className={cn(
+                            'inline size-[1em] align-[-0.125em] ms-1',
+                        )}
+                    />
+                </TooltipTrigger>
+                <TooltipContent className="max-w-100">
+                    {t('explain-share')}
+                </TooltipContent>
+            </Tooltip>
+        );
+    } else {
+        return (
+            <Popover>
+                <PopoverTrigger asChild>
+                    <CircleQuestionMark
+                        className={cn(
+                            'inline size-[1em] align-[-0.125em] ms-1',
+                        )}
+                    />
+                </PopoverTrigger>
+                <PopoverContent className="whitespace-pre-line text-xs mx-5">
+                    {t('explain-share')}
+                </PopoverContent>
+            </Popover>
+        );
+    }
+}
+
+function useHasHover(): boolean {
+    const media = useMemo(() => window.matchMedia('(hover: hover)'), []);
+    const [hover, setHover] = useState(media.matches);
+    useLayoutEffect(() => {
+        const onChange = () => setHover(media.matches);
+        media.addEventListener('change', onChange);
+        return () => media.removeEventListener('change', onChange);
+    }, []);
+    return hover;
 }
 
 interface ThreadContentProps {

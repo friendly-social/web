@@ -269,10 +269,11 @@ interface SharedByProps {
 }
 
 function SharedBy({sharedBy, onClick}: SharedByProps) {
+    const t = useTranslations('post');
     if (sharedBy.length === 0) return;
     return (
         <div className="flex flex-row ms-2 mb-1 -mt-2 items-center">
-            via
+            {t('via')}
             <AvatarGroup className="ms-2">
                 {sharedBy.toReversed().map(user => (
                     <StyledAvatar

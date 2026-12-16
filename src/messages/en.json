@@ -218,6 +218,7 @@
     },
     "post": {
         "deleted": "Post was deleted by the author.",
+        "via": "via",
         "just_now": "Just now",
         "minutes_ago": "{count, plural, one {# min} other {# mins}} ago",
         "hours_ago": "{count, plural, one {# hour} other {# hours}} ago",
@@ -237,6 +238,7 @@
         "no-replies-desc": "Be the first to discuss this!",
         "load-more": "Load more",
         "replies": "Replies",
+        "explain-share": "Reshares can carry a post beyond your friends. Wherever it goes, you only see the author and replies if they're within your network",
         "edit": "Edit",
         "delete": {
             "trigger": "Delete",
