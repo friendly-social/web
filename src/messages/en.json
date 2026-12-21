@@ -298,5 +298,8 @@
     },
     "avatar": {
         "snowflake": "User was offline for more than a month"
+    },
+    "topbar": {
+        "beta": "#Friendly2030 is our long term goal for this project. Right now it might work unstable, might not have all the features and might not have native clients yet. Be patient and let's work on this together!"
     }
 }

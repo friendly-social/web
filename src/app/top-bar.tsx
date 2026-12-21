@@ -9,6 +9,8 @@ import {X, Ellipsis} from 'lucide-react';
 import {Link} from 'react-router';
 import {cn} from '@/lib/utils';
 import {useState} from 'react';
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip';
+import {useTranslations} from 'use-intl/react';
 
 export interface DropdownMenuProps {
     showDesktop?: boolean;
@@ -44,6 +46,7 @@ export function useTopBarContext(): TopBarContext {
 }
 
 export function TopBar({closeButton, dropdownMenu}: TopBarContext): ReactNode {
+    const t = useTranslations('topbar');
     return (
         <div className="w-full h-16 flex flex-col items-center">
             <div className="bg-card pl-safe pr-safe pt-safe flex-1 min-h-0 w-full">
@@ -64,7 +67,14 @@ export function TopBar({closeButton, dropdownMenu}: TopBarContext): ReactNode {
                             className="hidden dark:inline h-full"
                             src="/banner-dark.svg"
                         />
-                        <span className="text-muted-foreground text-lg">β</span>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <span>β</span>
+                            </TooltipTrigger>
+                            <TooltipContent className="max-w-100">
+                                {t('beta')}
+                            </TooltipContent>
+                        </Tooltip>
                     </Link>
                     <div className="flex-1" />
                     {closeButton && (
