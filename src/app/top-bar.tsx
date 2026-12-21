@@ -69,7 +69,9 @@ export function TopBar({closeButton, dropdownMenu}: TopBarContext): ReactNode {
                         />
                         <Tooltip>
                             <TooltipTrigger asChild>
-                                <span>β</span>
+                                <span className="text-muted-foreground text-lg">
+                                    β
+                                </span>
                             </TooltipTrigger>
                             <TooltipContent className="max-w-100">
                                 {t('beta')}
