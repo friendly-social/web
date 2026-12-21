@@ -187,6 +187,11 @@ function MarkdownAreaComponent(
                     iframe: ({node: _, ...props}) => (
                         <YouTubeEmbed {...props} />
                     ),
+                    details: ({node: _, ...props}) => (
+                        <details
+                            onClick={e => e.stopPropagation()}
+                            {...props} />
+                    ),
                 }}
             >
                 {("string" in render)

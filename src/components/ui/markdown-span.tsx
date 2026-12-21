@@ -110,6 +110,11 @@ function MarkdownSpanComponent({render, singleLine}: MarkdownSpanProps) {
                         </span>
                     ),
                     br: () => singleLine ? <></> : <br />,
+                    details: ({node: _, ...props}) => (
+                        <details
+                            onClick={e => e.stopPropagation()}
+                            {...props} />
+                    ),
                 }}
             >
                 {("string" in render)
