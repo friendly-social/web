@@ -129,12 +129,12 @@ const commonYouTubeHosts = [
 ];
 
 const commonYouTubePaths = [
-    'watch?v=',
-    'short/',
+    'shorts/',
     'live/',
     'embed/',
 ];
 
+const queryYouTubePath = 'watch';
 const belgiumYouTube = 'youtu.be/';
 
 export interface ParseYouTube {
@@ -177,6 +177,22 @@ export function parseYouTube(url: string): ParseYouTube | undefined {
         return;
     }
 
+    function parseQuery(url: string): ParseYouTube | undefined {
+        if (!url.startsWith(queryYouTubePath)) return;
+        url = url.substring(queryYouTubePath.length);
+        if (url.startsWith("/")) {
+            url = url.substring(1);
+        }
+        if (url.startsWith("?")) {
+            url = url.substring(1);
+        }
+        const params = new URLSearchParams(url);
+        if (!params.has("v")) return;
+        return {
+            videoId: params.get("v")!,
+        };
+    }
+
     const withoutCommonHost = stripCommonHost(url);
     if (withoutCommonHost !== undefined) {
         url = withoutCommonHost;
@@ -185,7 +201,9 @@ export function parseYouTube(url: string): ParseYouTube | undefined {
         url = url.substring(1);
 
         const withoutCommonPath = stripCommonPath(url);
-        if (withoutCommonPath === undefined) return;
+        if (withoutCommonPath === undefined) {
+            return parseQuery(url);
+        }
         url = withoutCommonPath;
 
         const videoId = checkId(url);

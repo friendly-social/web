@@ -10,8 +10,9 @@ const commonYouTubeHosts = [
 ];
 
 const youtubeFactories = [
+    (host: string) => `https://${host}/watch?v=ID&si=test`,
     (host: string) => `https://${host}/watch?v=ID`,
-    (host: string) => `https://${host}/short/ID`,
+    (host: string) => `https://${host}/shorts/ID`,
     (host: string) => `https://${host}/live/ID`,
     (host: string) => `https://${host}/embed/ID`,
 ];
