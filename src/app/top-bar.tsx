@@ -55,15 +55,16 @@ export function TopBar({closeButton, dropdownMenu}: TopBarContext): ReactNode {
                         'items-center',
                     )}
                 >
-                    <Link className="h-full" to="/">
+                    <Link className="h-full w-full" to="/">
                         <img
-                            className="dark:hidden h-full"
+                            className="dark:hidden h-full inline"
                             src="/banner-light.svg"
                         />
                         <img
-                            className="hidden dark:block h-full"
+                            className="hidden dark:inline h-full"
                             src="/banner-dark.svg"
                         />
+                        <span className="text-muted-foreground text-lg">β</span>
                     </Link>
                     <div className="flex-1" />
                     {closeButton && (
